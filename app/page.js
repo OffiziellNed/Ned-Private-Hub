@@ -4,9 +4,12 @@ import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
 // Memanggil kunci rahasia yang sudah disuntikkan Vercel secara otomatis
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabase = (supabaseUrl && supabaseKey) ? createClient(supabaseUrl, supabaseKey) : null;
+// Data diambil lewat server Hub sendiri (/api/hub-db), bukan langsung ke Supabase.
+// Server hanya melayani setelah PIN benar, jadi data tidak bisa diintip dari luar.
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_hub';
+const supabase = typeof window !== 'undefined'
+  ? createClient(`${window.location.origin}/api/hub-db/`, supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
+  : null;
 
 // Data Generator berdasarkan Jadwal Angsuran Rumah NED DEAN BARUS
 const generateAngsuranData = () => {
@@ -1009,6 +1012,7 @@ export default function Dashboard() {
 
   const [pinCode, setPinCode] = useState('');
   const [pinError, setPinError] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
 
   const [transactions, setTransactions] = useState([]);
   const [descInput, setDescInput] = useState('');
@@ -1101,8 +1105,9 @@ export default function Dashboard() {
       setIsSyncing(false);
     };
 
-    fetchData();
-  }, []);
+    // Ambil data setelah PIN benar (server menolak sebelum itu)
+    if (unlocked) fetchData();
+  }, [unlocked]);
 
   const handleNumClick = (num) => {
     if (pinCode.length < 6) { setPinCode(prev => prev + num); setPinError(false); }
@@ -1114,12 +1119,18 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (pinCode.length === 6) {
-      if (pinCode === '010525') {
-        setTimeout(() => { setView('home'); setPinCode(''); }, 150);
-      } else {
-        setPinError(true);
-        setTimeout(() => { setPinCode(''); setPinError(false); }, 600);
-      }
+      // PIN dicek di server, bukan di kode halaman
+      fetch('/api/hub-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: pinCode }) })
+        .then(r => r.ok)
+        .catch(() => false)
+        .then(ok => {
+          if (ok) {
+            setTimeout(() => { setView('home'); setPinCode(''); setUnlocked(true); }, 150);
+          } else {
+            setPinError(true);
+            setTimeout(() => { setPinCode(''); setPinError(false); }, 600);
+          }
+        });
     }
   }, [pinCode]);
 
