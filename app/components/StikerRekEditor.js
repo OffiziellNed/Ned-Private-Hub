@@ -2,19 +2,31 @@
 
 // ============================================================
 // Editor Sticker Rekening WhatsApp
-// - Template: Model 3 in 1 (logo bank + nomor rekening + nama)
-// - Objek bisa dipilih, digeser (drag), diubah ukurannya
-// - Saat digeser, objek otomatis "nempel" ke tengah
-// - Hasil disimpan sebagai PNG transparan
+// - Template "Model 3 in 1": gambar dasar berisi 4 kolom
+//   (3 rekening: logo bank + nomor, 1 nama pemilik)
+// - Warna nomor rekening otomatis ikut warna bank-nya
+// - Objek bisa dipilih, digeser, diubah ukurannya, otomatis nempel ke tengah
+// - Hasil disimpan sebagai PNG transparan (resolusi asli template)
 // ============================================================
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
-const W = 1200;
-const H = 780;
-const CX = W / 2;
-const CY = H / 2;
-
-const TEMPLATES = [{ id: '3in1', name: 'Model 3 in 1' }];
+const TEMPLATES = [
+  {
+    id: '3in1',
+    name: 'Model 3 in 1',
+    base: '/stiker/model-3in1.webp',
+    w: 3125,
+    h: 3125,
+    // Posisi tengah tiap kolom (dibatasi garis putus-putus)
+    rows: [
+      { logoY: 300, nomorY: 585 },
+      { logoY: 1075, nomorY: 1375 },
+      { logoY: 1905, nomorY: 2205 },
+    ],
+    namaY: 2770,
+    textMaxW: 2250,
+  },
+];
 
 const FONTS = [
   { id: 'achtung', name: 'ACHTUNG! POLIZEI', family: 'AchtungPolizei', url: '/fonts/AchtungPolizei.otf' },
@@ -22,42 +34,33 @@ const FONTS = [
   { id: 'arialblack', name: 'Arial Black', family: '"Arial Black", Arial, sans-serif', url: null },
 ];
 
-// Warna bawaan tiap bank (bisa diubah lagi di editor)
+// Warna diambil dari warna utama logo masing-masing bank
 const BANKS = [
-  { id: 'BNI', name: 'BNI', logo: '/bank/BNI.png', logoH: 135, outer: '#1f6b86', accent: '#f15a23', fill: '#f4f8f8', number: '#0f6a87', nameColor: '#0f6a87' },
-  { id: 'MANDIRI', name: 'Mandiri', logo: '/bank/MANDIRI.png', logoH: 120, outer: '#0b3d78', accent: '#ffffff', fill: '#eef5fb', number: '#0b3a6e', nameColor: '#0b3a6e' },
-  { id: 'BSI', name: 'BSI', logo: '/bank/BSI.png', logoH: 175, outer: '#00a39d', accent: '#f7b731', fill: '#fffdf2', number: '#00a39d', nameColor: '#00a39d' },
+  { id: 'BNI', name: 'BNI', logo: '/bank/BNI.png', color: '#006584', logoScale: 1 },
+  { id: 'MANDIRI', name: 'Mandiri', logo: '/bank/MANDIRI.png', color: '#003d79', logoScale: 1 },
+  { id: 'BSI', name: 'BSI', logo: '/bank/BSI.png', color: '#00a39d', logoScale: 1.45 },
 ];
+const bankOf = (id) => BANKS.find((b) => b.id === id);
 
-const SNAP = 14; // jarak (px) supaya objek nempel ke garis tengah
+const SNAP = 30;
+const DEFAULT_SIZE = { logo: 210, nomor: 260, nama: 210 };
+const LABELS = { logo0: 'Logo 1', nomor0: 'Nomor 1', logo1: 'Logo 2', nomor1: 'Nomor 2', logo2: 'Logo 3', nomor2: 'Nomor 3', nama: 'Nama' };
 
-function defaultLayout(bank) {
-  return {
-    logo: { x: CX, y: 215, size: bank.logoH },
-    nomor: { x: CX, y: 430, size: 118 },
-    nama: { x: CX, y: 580, size: 82 },
-  };
-}
-
-// Bentuk sticker: superellipse (kotak bulat menggembung seperti contoh)
-function blobPath(ctx, cx, cy, a, b, n) {
-  ctx.beginPath();
-  const steps = 240;
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * Math.PI * 2;
-    const c = Math.cos(t);
-    const s = Math.sin(t);
-    const x = cx + a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
-    const y = cy + b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n);
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
+function defaultLayout(t) {
+  const l = {};
+  t.rows.forEach((r, i) => {
+    l[`logo${i}`] = { x: t.w / 2, y: r.logoY };
+    l[`nomor${i}`] = { x: t.w / 2, y: r.nomorY };
+  });
+  l.nama = { x: t.w / 2, y: t.namaY };
+  return l;
 }
 
 const fontFamilyOf = (id) => {
   const f = FONTS.find((x) => x.id === id) || FONTS[0];
   return f.url ? `"${f.family}"` : f.family;
 };
+const groupOf = (key) => (key.startsWith('logo') ? 'logo' : key.startsWith('nomor') ? 'nomor' : 'nama');
 
 export default function StikerRekEditor() {
   const canvasRef = useRef(null);
@@ -65,19 +68,27 @@ export default function StikerRekEditor() {
   const boxes = useRef({});
   const drag = useRef(null);
 
-  const [template, setTemplate] = useState('3in1');
-  const [bankId, setBankId] = useState('BNI');
-  const bank = BANKS.find((b) => b.id === bankId) || BANKS[0];
+  const [templateId, setTemplateId] = useState('3in1');
+  const tpl = TEMPLATES.find((t) => t.id === templateId) || TEMPLATES[0];
+  const W = tpl.w;
+  const H = tpl.h;
+
   const [fontId, setFontId] = useState('achtung');
-  const [nomor, setNomor] = useState('0218.3549.86');
+  const [rek, setRek] = useState([
+    { bank: 'BNI', nomor: '0218.3549.86' },
+    { bank: 'MANDIRI', nomor: '1850.0065.67751' },
+    { bank: 'BSI', nomor: '7307.1346.88' },
+  ]);
   const [nama, setNama] = useState('NOVILIS APRIANI');
-  const [layout, setLayout] = useState(() => defaultLayout(BANKS[0]));
-  const [colors, setColors] = useState({ outer: BANKS[0].outer, accent: BANKS[0].accent, fill: BANKS[0].fill, number: BANKS[0].number, nameColor: BANKS[0].nameColor });
-  const [border, setBorder] = useState({ outer: 46, accent: 14, round: 3.4 });
+  const [namaWarna, setNamaWarna] = useState('bank0'); // bank0 / bank1 / bank2 / custom
+  const [namaCustom, setNamaCustom] = useState('#333333');
+  const [ukuran, setUkuran] = useState(DEFAULT_SIZE);
+  const [sizeKhusus, setSizeKhusus] = useState({}); // ukuran khusus per objek
+  const [layout, setLayout] = useState(() => defaultLayout(TEMPLATES[0]));
   const [autoFit, setAutoFit] = useState(true);
-  const [selected, setSelected] = useState('nomor');
+  const [selected, setSelected] = useState(null);
   const [guides, setGuides] = useState({ v: false, h: false });
-  const [, setTick] = useState(0); // paksa gambar ulang saat font/gambar selesai dimuat
+  const [, setTick] = useState(0);
 
   // Muat font
   useEffect(() => {
@@ -88,69 +99,43 @@ export default function StikerRekEditor() {
     });
   }, []);
 
-  // Muat logo bank
+  // Muat gambar (template + logo bank)
   useEffect(() => {
-    BANKS.forEach((b) => {
-      if (imgCache.current[b.id]) return;
+    [...TEMPLATES.map((t) => t.base), ...BANKS.map((b) => b.logo)].forEach((src) => {
+      if (imgCache.current[src]) return;
       const img = new Image();
       img.onload = () => setTick((t) => t + 1);
-      img.src = b.logo;
-      imgCache.current[b.id] = img;
+      img.src = src;
+      imgCache.current[src] = img;
     });
   }, []);
 
-  // Ganti bank -> warna & ukuran logo ikut bawaan bank
-  const pilihBank = (id) => {
-    const b = BANKS.find((x) => x.id === id);
-    setBankId(id);
-    setColors({ outer: b.outer, accent: b.accent, fill: b.fill, number: b.number, nameColor: b.nameColor });
-    setLayout((l) => ({ ...l, logo: { ...l.logo, size: b.logoH } }));
+  const warnaNama = () => {
+    if (namaWarna === 'custom') return namaCustom;
+    const i = Number(namaWarna.replace('bank', ''));
+    return bankOf(rek[i]?.bank)?.color || namaCustom;
   };
+  const sizeOf = (key) => sizeKhusus[key] ?? ukuran[groupOf(key)];
 
-  const draw = useCallback((ctx, scale, showUi) => {
+  const draw = (ctx, showUi) => {
     ctx.save();
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // --- Bentuk sticker (3 lapis) ---
-    const a = W / 2 - 14;
-    const b = H / 2 - 14;
-    const n = border.round;
-    blobPath(ctx, CX, CY, a, b, n);
-    ctx.fillStyle = colors.outer;
-    ctx.fill();
-    blobPath(ctx, CX, CY, a - border.outer, b - border.outer, n);
-    ctx.fillStyle = colors.accent;
-    ctx.fill();
-    const ia = a - border.outer - border.accent;
-    const ib = b - border.outer - border.accent;
-    blobPath(ctx, CX, CY, ia, ib, n);
-    ctx.fillStyle = colors.fill;
-    ctx.fill();
+    const ready = (img) => img && img.complete && img.naturalWidth;
+    const base = imgCache.current[tpl.base];
+    if (ready(base)) ctx.drawImage(base, 0, 0, W, H);
 
-    const maxTextW = ia * 2 * 0.9;
+    const family = fontFamilyOf(fontId);
     const newBoxes = {};
 
-    // --- Logo ---
-    const img = imgCache.current[bankId];
-    if (img && img.complete && img.naturalWidth) {
-      const h = layout.logo.size;
-      const w = (img.naturalWidth / img.naturalHeight) * h;
-      const x = layout.logo.x - w / 2;
-      const y = layout.logo.y - h / 2;
-      ctx.drawImage(img, x, y, w, h);
-      newBoxes.logo = { x, y, w, h };
-    }
-
-    // --- Teks ---
-    const family = fontFamilyOf(fontId);
     const drawText = (key, text, color) => {
       if (!text) return;
-      let size = layout[key].size;
+      let size = sizeOf(key);
       ctx.font = `${size}px ${family}`;
       let tw = ctx.measureText(text).width;
-      if (autoFit && tw > maxTextW) {
-        size = size * (maxTextW / tw);
+      if (autoFit && tw > tpl.textMaxW) {
+        size = size * (tpl.textMaxW / tw);
         ctx.font = `${size}px ${family}`;
         tw = ctx.measureText(text).width;
       }
@@ -160,48 +145,61 @@ export default function StikerRekEditor() {
       ctx.fillText(text, layout[key].x, layout[key].y);
       newBoxes[key] = { x: layout[key].x - tw / 2, y: layout[key].y - size * 0.55, w: tw, h: size * 1.1 };
     };
-    drawText('nomor', nomor, colors.number);
-    drawText('nama', nama, colors.nameColor);
 
-    // --- Tampilan bantu (tidak ikut tersimpan) ---
+    rek.forEach((r, i) => {
+      const b = bankOf(r.bank);
+      if (!b) return; // kolom tidak dipakai
+      const img = imgCache.current[b.logo];
+      const lk = `logo${i}`;
+      if (ready(img)) {
+        const h = sizeOf(lk) * b.logoScale;
+        const w = (img.naturalWidth / img.naturalHeight) * h;
+        const x = layout[lk].x - w / 2;
+        const y = layout[lk].y - h / 2;
+        ctx.drawImage(img, x, y, w, h);
+        newBoxes[lk] = { x, y, w, h };
+      }
+      drawText(`nomor${i}`, r.nomor, b.color);
+    });
+    drawText('nama', nama, warnaNama());
+
     if (showUi) {
       boxes.current = newBoxes;
-      const sel = newBoxes[selected];
+      const sel = selected && newBoxes[selected];
       if (sel) {
-        ctx.setLineDash([10, 8]);
-        ctx.lineWidth = 3;
+        ctx.setLineDash([24, 18]);
+        ctx.lineWidth = 7;
         ctx.strokeStyle = '#a855f7';
-        ctx.strokeRect(sel.x - 8, sel.y - 8, sel.w + 16, sel.h + 16);
+        ctx.strokeRect(sel.x - 18, sel.y - 18, sel.w + 36, sel.h + 36);
         ctx.setLineDash([]);
       }
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 5;
       ctx.strokeStyle = '#ec4899';
-      if (guides.v) { ctx.beginPath(); ctx.moveTo(CX, 0); ctx.lineTo(CX, H); ctx.stroke(); }
-      if (guides.h) { ctx.beginPath(); ctx.moveTo(0, CY); ctx.lineTo(W, CY); ctx.stroke(); }
+      if (guides.v) { ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); }
+      if (guides.h) { ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke(); }
     }
     ctx.restore();
-  }, [border, colors, layout, bankId, fontId, nomor, nama, autoFit, selected, guides]);
+  };
 
   // Gambar ulang setiap ada perubahan
   useEffect(() => {
     const c = canvasRef.current;
-    if (!c) return;
-    draw(c.getContext('2d'), 1, true);
+    if (c) draw(c.getContext('2d'), true);
   });
 
-  // --- Geser objek pakai mouse / jari ---
+  // --- Geser objek (mouse / jari) ---
   const toCanvas = (e) => {
     const r = canvasRef.current.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
   };
   const onDown = (e) => {
     const p = toCanvas(e);
-    const order = ['nama', 'nomor', 'logo'];
-    const hit = order.find((k) => {
+    const pad = 30;
+    const hit = Object.keys(boxes.current).reverse().find((k) => {
       const bx = boxes.current[k];
-      return bx && p.x >= bx.x - 12 && p.x <= bx.x + bx.w + 12 && p.y >= bx.y - 12 && p.y <= bx.y + bx.h + 12;
+      return p.x >= bx.x - pad && p.x <= bx.x + bx.w + pad && p.y >= bx.y - pad && p.y <= bx.y + bx.h + pad;
     });
-    if (!hit) return;
+    if (!hit) { setSelected(null); return; }
     setSelected(hit);
     drag.current = { key: hit, dx: p.x - layout[hit].x, dy: p.y - layout[hit].y };
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -212,47 +210,45 @@ export default function StikerRekEditor() {
     const { key, dx, dy } = drag.current;
     let x = p.x - dx;
     let y = p.y - dy;
-    const v = Math.abs(x - CX) < SNAP;
-    const h = Math.abs(y - CY) < SNAP;
-    if (v) x = CX;
-    if (h) y = CY;
+    const v = Math.abs(x - W / 2) < SNAP;
+    const h = Math.abs(y - H / 2) < SNAP;
+    if (v) x = W / 2;
+    if (h) y = H / 2;
     setGuides({ v, h });
-    setLayout((l) => ({ ...l, [key]: { ...l[key], x: Math.round(x), y: Math.round(y) } }));
+    setLayout((l) => ({ ...l, [key]: { x: Math.round(x), y: Math.round(y) } }));
   };
   const onUp = () => { drag.current = null; setGuides({ v: false, h: false }); };
 
-  const setSize = (key, size) => setLayout((l) => ({ ...l, [key]: { ...l[key], size } }));
-  const tengahkan = (key) => setLayout((l) => ({ ...l, [key]: { ...l[key], x: CX } }));
-  const tengahkanSemua = () => setLayout((l) => ({ logo: { ...l.logo, x: CX }, nomor: { ...l.nomor, x: CX }, nama: { ...l.nama, x: CX } }));
-  const rapikan = () => setLayout(defaultLayout(bank));
+  const tengahkanSemua = () => setLayout((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, x: W / 2 }])));
+  const reset = () => { setLayout(defaultLayout(tpl)); setSizeKhusus({}); setUkuran(DEFAULT_SIZE); };
+  const setRekField = (i, field, value) => setRek((list) => list.map((r, j) => (j === i ? { ...r, [field]: value } : r)));
+  const setUkuranGrup = (k, v) => {
+    setUkuran((u) => ({ ...u, [k]: v }));
+    setSizeKhusus((o) => Object.fromEntries(Object.entries(o).filter(([key]) => groupOf(key) !== k)));
+  };
 
   const simpanPng = () => {
-    const scale = 2;
     const c = document.createElement('canvas');
-    c.width = W * scale;
-    c.height = H * scale;
-    draw(c.getContext('2d'), scale, false);
+    c.width = W;
+    c.height = H;
+    draw(c.getContext('2d'), false);
     const safe = (s) => s.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
     const a = document.createElement('a');
-    a.download = `Stiker-${bank.name}-${safe(nama) || 'rekening'}.png`;
+    a.download = `Stiker-3in1-${safe(nama) || 'rekening'}.png`;
     a.href = c.toDataURL('image/png');
     a.click();
   };
 
-  const OBJ = [
-    { key: 'logo', label: 'Logo', min: 40, max: 320 },
-    { key: 'nomor', label: 'Nomor', min: 30, max: 220 },
-    { key: 'nama', label: 'Nama', min: 20, max: 180 },
-  ];
-  const inputCls = 'w-full border border-slate-700 text-sm rounded-lg px-3 py-2.5 outline-none focus:border-orange-500';
+  const inputCls = 'w-full min-w-0 border border-slate-700 text-sm rounded-lg px-3 py-2.5 outline-none focus:border-orange-500';
   const inputStyle = { backgroundColor: '#0B0F19', color: '#e2e8f0' };
   const label = 'text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-1.5 block';
   const card = 'bg-[#111827] border border-slate-800 rounded-2xl p-4';
+  const btn = 'py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200';
 
   return (
     <div className="flex flex-col lg:flex-row gap-5 w-full max-w-6xl mx-auto">
       {/* KANVAS */}
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 lg:max-w-[600px]">
         <div className="rounded-2xl border border-slate-800 p-3 sm:p-5" style={{ backgroundColor: '#0B0F19', backgroundImage: 'linear-gradient(45deg,#111827 25%,transparent 25%),linear-gradient(-45deg,#111827 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111827 75%),linear-gradient(-45deg,transparent 75%,#111827 75%)', backgroundSize: '24px 24px', backgroundPosition: '0 0,0 12px,12px -12px,-12px 0' }}>
           <canvas
             ref={canvasRef}
@@ -274,29 +270,46 @@ export default function StikerRekEditor() {
       </div>
 
       {/* PANEL PENGATURAN */}
-      <div className="w-full lg:w-80 shrink-0 flex flex-col gap-4">
+      <div className="w-full lg:flex-1 min-w-0 flex flex-col gap-4">
         <div className={card}>
-          <span className={label}>Template</span>
-          <select value={template} onChange={(e) => setTemplate(e.target.value)} className={inputCls} style={inputStyle}>
-            {TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
-          <span className={`${label} mt-4`}>Bank</span>
-          <div className="grid grid-cols-3 gap-2">
-            {BANKS.map((b) => (
-              <button key={b.id} onClick={() => pilihBank(b.id)} className={`py-2 rounded-lg text-sm font-semibold border transition-colors ${bankId === b.id ? 'border-orange-500 bg-orange-500/15 text-orange-300' : 'border-slate-700 text-slate-400 hover:bg-slate-800'}`}>{b.name}</button>
-            ))}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <span className={label}>Template</span>
+              <select value={templateId} onChange={(e) => setTemplateId(e.target.value)} className={inputCls} style={inputStyle}>
+                {TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <span className={label}>Font</span>
+              <select value={fontId} onChange={(e) => setFontId(e.target.value)} className={inputCls} style={inputStyle}>
+                {FONTS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+              </select>
+            </div>
           </div>
-          <span className={`${label} mt-4`}>Font</span>
-          <select value={fontId} onChange={(e) => setFontId(e.target.value)} className={inputCls} style={inputStyle}>
-            {FONTS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-          </select>
         </div>
 
         <div className={card}>
-          <span className={label}>Nomor Rekening</span>
-          <input value={nomor} onChange={(e) => setNomor(e.target.value)} placeholder="0218.3549.86" className={inputCls} style={inputStyle} />
-          <span className={`${label} mt-3`}>Nama</span>
+          <span className={label}>Data Rekening (warna font ikut bank)</span>
+          {rek.map((r, i) => (
+            <div key={i} className="flex gap-2 mb-2 items-center">
+              <span className="w-4 h-4 rounded-full shrink-0 border border-slate-600" style={{ backgroundColor: bankOf(r.bank)?.color || 'transparent' }} />
+              <select value={r.bank} onChange={(e) => setRekField(i, 'bank', e.target.value)} className="w-28 shrink-0 border border-slate-700 text-sm rounded-lg px-2 py-2.5 outline-none focus:border-orange-500" style={inputStyle}>
+                {BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                <option value="">Kosong</option>
+              </select>
+              <input value={r.nomor} onChange={(e) => setRekField(i, 'nomor', e.target.value)} placeholder={`Nomor rekening ${i + 1}`} className={inputCls} style={inputStyle} />
+            </div>
+          ))}
+          <span className={`${label} mt-4`}>Nama Pemilik Rekening</span>
           <input value={nama} onChange={(e) => setNama(e.target.value.toUpperCase())} placeholder="NAMA PEMILIK" className={inputCls} style={inputStyle} />
+          <div className="flex gap-2 mt-2 items-center">
+            <span className="text-xs text-slate-400 shrink-0">Warna nama</span>
+            <select value={namaWarna} onChange={(e) => setNamaWarna(e.target.value)} className="flex-1 min-w-0 border border-slate-700 text-xs rounded-lg px-2 py-2 outline-none" style={inputStyle}>
+              {rek.map((r, i) => <option key={i} value={`bank${i}`}>Ikut bank {i + 1}{bankOf(r.bank) ? ` (${bankOf(r.bank).name})` : ''}</option>)}
+              <option value="custom">Pilih sendiri</option>
+            </select>
+            {namaWarna === 'custom' && <input type="color" value={namaCustom} onChange={(e) => setNamaCustom(e.target.value)} className="w-10 h-8 rounded border border-slate-700 bg-transparent cursor-pointer" />}
+          </div>
           <label className="flex items-center gap-2 mt-3 text-xs text-slate-400">
             <input type="checkbox" checked={autoFit} onChange={(e) => setAutoFit(e.target.checked)} />
             Teks otomatis mengecil kalau terlalu panjang
@@ -305,39 +318,28 @@ export default function StikerRekEditor() {
 
         <div className={card}>
           <span className={label}>Ukuran Objek</span>
-          {OBJ.map((o) => (
-            <div key={o.key} className={`mb-3 p-2 rounded-lg ${selected === o.key ? 'bg-purple-500/10 ring-1 ring-purple-500/40' : ''}`}>
-              <div className="flex items-center justify-between mb-1">
-                <button onClick={() => setSelected(o.key)} className="text-sm text-slate-300 font-medium">{o.label} <span className="text-slate-500 text-xs">{Math.round(layout[o.key].size)}</span></button>
-                <button onClick={() => tengahkan(o.key)} className="text-[11px] px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300">Tengahkan</button>
-              </div>
-              <input type="range" min={o.min} max={o.max} value={layout[o.key].size} onChange={(e) => { setSelected(o.key); setSize(o.key, Number(e.target.value)); }} className="w-full accent-orange-500" />
+          {[['logo', 'Semua logo', 80, 450], ['nomor', 'Semua nomor', 80, 420], ['nama', 'Nama', 60, 360]].map(([k, t, mn, mx]) => (
+            <div key={k} className="mb-2">
+              <div className="flex justify-between text-sm text-slate-300"><span>{t}</span><span className="text-slate-500 text-xs">{ukuran[k]}</span></div>
+              <input type="range" min={mn} max={mx} value={ukuran[k]} onChange={(e) => setUkuranGrup(k, Number(e.target.value))} className="w-full accent-orange-500" />
             </div>
           ))}
-          <div className="grid grid-cols-2 gap-2 mt-1">
-            <button onClick={tengahkanSemua} className="py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Tengahkan Semua</button>
-            <button onClick={rapikan} className="py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Reset Posisi</button>
-          </div>
-        </div>
 
-        <div className={card}>
-          <span className={label}>Bingkai & Warna</span>
-          {[
-            ['outer', 'Bingkai luar'], ['accent', 'Garis dalam'], ['fill', 'Isi'], ['number', 'Nomor'], ['nameColor', 'Nama'],
-          ].map(([k, t]) => (
-            <div key={k} className="flex items-center justify-between py-1">
-              <span className="text-sm text-slate-400">{t}</span>
-              <input type="color" value={colors[k]} onChange={(e) => setColors({ ...colors, [k]: e.target.value })} className="w-10 h-7 rounded border border-slate-700 bg-transparent cursor-pointer" />
+          {selected && (
+            <div className="mt-2 p-3 rounded-lg bg-purple-500/10 ring-1 ring-purple-500/40">
+              <div className="flex justify-between items-center text-sm text-purple-200 mb-1">
+                <span>Dipilih: {LABELS[selected]}</span>
+                <span className="text-xs">{Math.round(sizeOf(selected))}</span>
+              </div>
+              <input type="range" min={60} max={450} value={sizeOf(selected)} onChange={(e) => setSizeKhusus({ ...sizeKhusus, [selected]: Number(e.target.value) })} className="w-full accent-purple-500" />
+              <button onClick={() => setLayout((l) => ({ ...l, [selected]: { ...l[selected], x: W / 2 } }))} className={`${btn} w-full mt-2`}>Tengahkan objek ini</button>
             </div>
-          ))}
-          {[
-            ['outer', 'Tebal bingkai', 10, 90, 1], ['accent', 'Tebal garis dalam', 0, 40, 1], ['round', 'Bulat ↔ Kotak', 2, 8, 0.1],
-          ].map(([k, t, mn, mx, st]) => (
-            <div key={k} className="mt-2">
-              <span className="text-xs text-slate-500">{t}</span>
-              <input type="range" min={mn} max={mx} step={st} value={border[k]} onChange={(e) => setBorder({ ...border, [k]: Number(e.target.value) })} className="w-full accent-orange-500" />
-            </div>
-          ))}
+          )}
+
+          <div className="grid grid-cols-2 gap-2 mt-3">
+            <button onClick={tengahkanSemua} className={btn}>Tengahkan Semua</button>
+            <button onClick={reset} className={btn}>Reset Posisi & Ukuran</button>
+          </div>
         </div>
       </div>
     </div>
