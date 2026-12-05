@@ -221,7 +221,12 @@ export default function StikerRekEditor() {
 
   const tengahkanSemua = () => setLayout((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, x: W / 2 }])));
   const reset = () => { setLayout(defaultLayout(tpl)); setSizeKhusus({}); setUkuran(DEFAULT_SIZE); };
-  const setRekField = (i, field, value) => setRek((list) => list.map((r, j) => (j === i ? { ...r, [field]: value } : r)));
+  const geserLogo = (i, dy) => {
+    const key = `logo${i}`;
+    setSelected(key);
+    setLayout((l) => ({ ...l, [key]: { ...l[key], y: l[key].y + dy } }));
+  };
+  const setRekField =(i, field, value) => setRek((list) => list.map((r, j) => (j === i ? { ...r, [field]: value } : r)));
   const setUkuranGrup = (k, v) => {
     setUkuran((u) => ({ ...u, [k]: v }));
     setSizeKhusus((o) => Object.fromEntries(Object.entries(o).filter(([key]) => groupOf(key) !== k)));
@@ -314,6 +319,28 @@ export default function StikerRekEditor() {
             <input type="checkbox" checked={autoFit} onChange={(e) => setAutoFit(e.target.checked)} />
             Teks otomatis mengecil kalau terlalu panjang
           </label>
+        </div>
+
+        <div className={card}>
+          <span className={label}>Posisi Logo (Atas ↕ Bawah)</span>
+          {tpl.rows.map((r, i) => {
+            const key = `logo${i}`;
+            const geser = layout[key].y - r.logoY;
+            const aktif = !!bankOf(rek[i]?.bank);
+            return (
+              <div key={key} className={`mb-3 ${aktif ? '' : 'opacity-40 pointer-events-none'}`}>
+                <div className="flex items-center justify-between text-sm text-slate-300 mb-1">
+                  <span>Logo {i + 1}{bankOf(rek[i]?.bank) ? ` (${bankOf(rek[i].bank).name})` : ''}</span>
+                  <div className="flex items-center gap-1">
+                    <button onClick={() => geserLogo(i, -10)} className="w-8 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200" title="Naik">▲</button>
+                    <button onClick={() => geserLogo(i, 10)} className="w-8 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200" title="Turun">▼</button>
+                    <button onClick={() => setLayout((l) => ({ ...l, [key]: { ...l[key], y: r.logoY } }))} className="px-2 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Reset</button>
+                  </div>
+                </div>
+                <input type="range" min={-300} max={300} value={geser} onChange={(e) => { setSelected(key); setLayout((l) => ({ ...l, [key]: { ...l[key], y: r.logoY + Number(e.target.value) } })); }} className="w-full accent-orange-500" />
+              </div>
+            );
+          })}
         </div>
 
         <div className={card}>
