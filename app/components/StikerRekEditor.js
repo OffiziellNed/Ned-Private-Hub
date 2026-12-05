@@ -53,6 +53,11 @@ const bankOf = (id) => BANKS.find((b) => b.id === id);
 const formatNomor = (v) => String(v).replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1.');
 
 const SNAP = 30;
+const DOUBLE_TAP_MS = 350;
+const handlesOf = (b) => [
+  [b.x - 18, b.y - 18], [b.x + b.w + 18, b.y - 18],
+  [b.x - 18, b.y + b.h + 18], [b.x + b.w + 18, b.y + b.h + 18],
+];
 const WARNA_STANDAR = '#808080'; // RGB 128, 128, 128
 const DEFAULT_SIZE = { logo0: 210, logo1: 210, logo2: 210, nomor0: 335, nomor1: 335, nomor2: 335, nama: 280 };
 
@@ -159,6 +164,13 @@ export default function StikerRekEditor() {
     return bankOf(rek[i]?.bank)?.color || WARNA_STANDAR;
   };
 
+  // Kotak pegangan selalu sekitar 16px di layar, berapa pun lebar kanvas yang tampil
+  const handlePx = () => {
+    const c = canvasRef.current;
+    const lebar = c ? c.getBoundingClientRect().width : 0;
+    return lebar ? Math.max(40, (16 * W) / lebar) : 64;
+  };
+
   const draw = (ctx, showUi) => {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -233,6 +245,17 @@ export default function StikerRekEditor() {
         ctx.strokeStyle = '#a855f7';
         ctx.strokeRect(sel.x - 18, sel.y - 18, sel.w + 36, sel.h + 36);
         ctx.setLineDash([]);
+        // Pegangan di 4 sudut untuk besar-kecilkan objek (garis tidak bisa di-resize)
+        if (!selected.startsWith('garis')) {
+          const HANDLE = handlePx();
+          handlesOf(sel).forEach(([hx, hy]) => {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = HANDLE / 6;
+            ctx.fillRect(hx - HANDLE / 2, hy - HANDLE / 2, HANDLE, HANDLE);
+            ctx.strokeRect(hx - HANDLE / 2, hy - HANDLE / 2, HANDLE, HANDLE);
+          });
+        }
       }
       ctx.lineWidth = 5;
       ctx.strokeStyle = '#ec4899';
@@ -253,32 +276,108 @@ export default function StikerRekEditor() {
     const r = canvasRef.current.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
   };
-  const onDown = (e) => {
-    const p = toCanvas(e);
+  const pointers = useRef(new Map());
+  const lastTap = useRef({ key: null, time: 0 });
+
+  const hitTest = (p) => {
     const pad = 30;
-    const hit = Object.keys(boxes.current).reverse().find((k) => {
+    return Object.keys(boxes.current).reverse().find((k) => {
       const bx = boxes.current[k];
       return p.x >= bx.x - pad && p.x <= bx.x + bx.w + pad && p.y >= bx.y - pad && p.y <= bx.y + bx.h + pad;
     });
-    if (!hit) { setSelected(null); return; }
-    setSelected(hit);
-    drag.current = { key: hit, dx: p.x - layout[hit].x, dy: p.y - layout[hit].y };
+  };
+  const bisaResize = (key) => key && !key.startsWith('garis');
+  const pusatBox = (key) => { const b = boxes.current[key]; return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
+  const jarak = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const tengahkan = (key) => setLayout((l) => ({ ...l, [key]: { ...l[key], x: tpl.cx } }));
+
+  const onDown = (e) => {
+    const p = toCanvas(e);
+    pointers.current.set(e.pointerId, p);
     e.currentTarget.setPointerCapture?.(e.pointerId);
+
+    // Dua jari di layar: cubit (pinch) untuk besar-kecilkan objek terpilih
+    if (pointers.current.size === 2 && bisaResize(selected) && boxes.current[selected]) {
+      const [a, b] = [...pointers.current.values()];
+      drag.current = { mode: 'pinch', key: selected, d0: Math.max(1, jarak(a, b)), s0: ukuran[selected] };
+      return;
+    }
+
+    // Pegangan sudut objek terpilih: tarik untuk besar-kecilkan
+    const sel = selected && boxes.current[selected];
+    if (sel && bisaResize(selected)) {
+      const HANDLE = handlePx();
+      const kena = handlesOf(sel).some(([hx, hy]) => Math.abs(p.x - hx) <= HANDLE && Math.abs(p.y - hy) <= HANDLE);
+      if (kena) {
+        const c = pusatBox(selected);
+        drag.current = { mode: 'resize', key: selected, c, d0: Math.max(1, jarak(p, c)), s0: ukuran[selected] };
+        return;
+      }
+    }
+
+    const hit = hitTest(p);
+    if (!hit) { setSelected(null); drag.current = null; return; }
+    setSelected(hit);
+
+    // Klik / tap 2x: objek langsung ke tengah gambar base
+    const now = Date.now();
+    if (lastTap.current.key === hit && now - lastTap.current.time < DOUBLE_TAP_MS) {
+      tengahkan(hit);
+      lastTap.current = { key: null, time: 0 };
+      drag.current = null;
+      return;
+    }
+    lastTap.current = { key: hit, time: now };
+    drag.current = { mode: 'move', key: hit, dx: p.x - layout[hit].x, dy: p.y - layout[hit].y };
   };
   const onMove = (e) => {
-    if (!drag.current) return;
+    if (!pointers.current.has(e.pointerId)) return;
     const p = toCanvas(e);
-    const { key, dx, dy } = drag.current;
-    let x = key.startsWith('garis') ? tpl.cx : p.x - dx; // garis hanya naik-turun
-    let y = p.y - dy;
+    pointers.current.set(e.pointerId, p);
+    const d = drag.current;
+    if (!d) return;
+
+    if (d.mode === 'pinch') {
+      if (pointers.current.size < 2) return;
+      const [a, b] = [...pointers.current.values()];
+      setUk(d.key, Math.max(10, Math.round(d.s0 * (jarak(a, b) / d.d0))));
+      return;
+    }
+    if (d.mode === 'resize') {
+      setUk(d.key, Math.max(10, Math.round(d.s0 * (jarak(p, d.c) / d.d0))));
+      return;
+    }
+    let x = d.key.startsWith('garis') ? tpl.cx : p.x - d.dx; // garis hanya naik-turun
+    let y = p.y - d.dy;
     const v = Math.abs(x - tpl.cx) < SNAP;
     const h = Math.abs(y - tpl.cy) < SNAP;
     if (v) x = tpl.cx;
     if (h) y = tpl.cy;
     setGuides({ v, h });
-    setLayout((l) => ({ ...l, [key]: { x: Math.round(x), y: Math.round(y) } }));
+    setLayout((l) => ({ ...l, [d.key]: { x: Math.round(x), y: Math.round(y) } }));
   };
-  const onUp = () => { drag.current = null; setGuides({ v: false, h: false }); };
+  const onUp = (e) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size === 0 || drag.current?.mode === 'pinch') drag.current = null;
+    setGuides({ v: false, h: false });
+  };
+
+  // Scroll mouse di atas objek terpilih: besar-kecilkan
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c) return;
+    const onWheel = (e) => {
+      if (!bisaResize(selected) || !boxes.current[selected]) return;
+      const r = c.getBoundingClientRect();
+      const p = { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+      if (hitTest(p) !== selected) return;
+      e.preventDefault();
+      const faktor = e.deltaY < 0 ? 1.05 : 1 / 1.05;
+      setUkuran((u) => ({ ...u, [selected]: Math.max(10, Math.round(u[selected] * faktor)) }));
+    };
+    c.addEventListener('wheel', onWheel, { passive: false });
+    return () => c.removeEventListener('wheel', onWheel);
+  });
 
   const setUk = (key, v) => setUkuran((u) => ({ ...u, [key]: v }));
   const geserY = (key, dy) => { setSelected(key); setLayout((l) => ({ ...l, [key]: { ...l[key], y: l[key].y + dy } })); };
@@ -324,7 +423,7 @@ export default function StikerRekEditor() {
               style={{ touchAction: 'none' }}
             />
           </div>
-          <p className="text-[11px] text-slate-500 mt-2 text-center">Klik objek untuk memilih, geser untuk memindah. Objek otomatis nempel ke tengah (garis pink).</p>
+          <p className="text-[11px] text-slate-500 mt-2 text-center">Klik objek lalu geser untuk memindah. Tarik kotak putih di sudut (atau scroll / cubit 2 jari) untuk besar-kecilkan. Klik / tap 2x = langsung ke tengah.</p>
           <button onClick={simpanPng} className="mt-4 w-full py-3.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold transition-colors flex items-center justify-center gap-2">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" /></svg>
             Simpan PNG
