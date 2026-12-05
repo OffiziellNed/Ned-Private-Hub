@@ -38,7 +38,9 @@ const FONTS = [
 
 // Warna diambil dari warna utama logo masing-masing bank
 const BANKS = [
+  { id: 'BCA', name: 'BCA', logo: '/bank/BCA.png', color: '#0060af', logoScale: 1 },
   { id: 'BNI', name: 'BNI', logo: '/bank/BNI.png', color: '#006584', logoScale: 1 },
+  { id: 'BRI', name: 'BRI', logo: '/bank/BRI.png', color: '#00529c', logoScale: 1 },
   { id: 'MANDIRI', name: 'Mandiri', logo: '/bank/MANDIRI.png', color: '#003d79', logoScale: 1 },
   { id: 'BSI', name: 'BSI', logo: '/bank/BSI.png', color: '#00a39d', logoScale: 1.45 },
 ];
