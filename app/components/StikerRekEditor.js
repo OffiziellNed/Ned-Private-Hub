@@ -64,17 +64,18 @@ const fontFamilyOf = (id) => {
   return f.url ? `"${f.family}"` : f.family;
 };
 
-// Pengatur ukuran tanpa batas atas: tombol − / + dan bisa diketik langsung
-function UkuranStepper({ label, value, onChange, step = 5 }) {
-  const ubah = (v) => onChange(Math.max(1, Math.round(Number(v) || 1)));
+// Pengatur ukuran: cukup digeser (drag), angkanya tampil di samping
+function UkuranSlider({ label, value, onChange, min = 20, max = 1000, onReset }) {
   return (
-    <div className="flex items-center justify-between gap-2 py-1">
-      <span className="text-xs text-slate-400">{label}</span>
-      <div className="flex items-center gap-1">
-        <button onClick={() => ubah(value - step)} className="w-8 h-8 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-lg leading-none">−</button>
-        <input type="number" min={1} value={value} onChange={(e) => ubah(e.target.value)} className="w-20 h-8 text-center border border-slate-700 rounded-md text-sm outline-none focus:border-orange-500" style={{ backgroundColor: '#0B0F19', color: '#e2e8f0' }} />
-        <button onClick={() => ubah(value + step)} className="w-8 h-8 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-lg leading-none">+</button>
+    <div className="py-1">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs text-slate-400">{label}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-slate-300 tabular-nums w-10 text-right">{Math.round(value)}</span>
+          {onReset && <button onClick={onReset} className="px-2 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Reset</button>}
+        </div>
       </div>
+      <input type="range" min={min} max={Math.max(max, value)} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-orange-500" />
     </div>
   );
 }
@@ -354,8 +355,24 @@ export default function StikerRekEditor() {
                   <input value={r.nomor} onChange={(e) => setRekField(i, 'nomor', e.target.value)} placeholder={`Nomor rekening ${i + 1}`} className={inputCls} style={inputStyle} />
                 </div>
                 <div className={`mt-2 pl-6 ${aktif ? '' : 'opacity-40 pointer-events-none'}`}>
-                  <UkuranStepper label={`Ukuran logo ${bankOf(r.bank)?.name || ''}`} value={ukuran[`logo${i}`]} onChange={(v) => setUk(`logo${i}`, v)} />
-                  <UkuranStepper label="Ukuran nomor" value={ukuran[`nomor${i}`]} onChange={(v) => setUk(`nomor${i}`, v)} />
+                  <UkuranSlider label={`Ukuran logo ${bankOf(r.bank)?.name || ''}`} value={ukuran[`logo${i}`]} max={800} onChange={(v) => setUk(`logo${i}`, v)} onReset={() => setUk(`logo${i}`, DEFAULT_SIZE[`logo${i}`])} />
+                  <PosisiAtasBawah
+                    label={`Posisi logo ${i + 1} (atas ↕ bawah)`}
+                    offset={layout[`logo${i}`].y - tpl.rows[i].logoY}
+                    onNudge={(d) => geserY(`logo${i}`, d)}
+                    onSet={(v) => setY(`logo${i}`, tpl.rows[i].logoY + v)}
+                    onReset={() => setY(`logo${i}`, tpl.rows[i].logoY)}
+                    range={300}
+                  />
+                  <UkuranSlider label="Ukuran nomor" value={ukuran[`nomor${i}`]} max={1000} onChange={(v) => setUk(`nomor${i}`, v)} onReset={() => setUk(`nomor${i}`, DEFAULT_SIZE[`nomor${i}`])} />
+                  <PosisiAtasBawah
+                    label={`Posisi nomor ${i + 1} (atas ↕ bawah)`}
+                    offset={layout[`nomor${i}`].y - tpl.rows[i].nomorY}
+                    onNudge={(d) => geserY(`nomor${i}`, d)}
+                    onSet={(v) => setY(`nomor${i}`, tpl.rows[i].nomorY + v)}
+                    onReset={() => setY(`nomor${i}`, tpl.rows[i].nomorY)}
+                    range={300}
+                  />
                 </div>
                 <div className="mt-1 pl-6">
                   <PosisiAtasBawah
@@ -376,7 +393,15 @@ export default function StikerRekEditor() {
           <span className={label}>Nama Pemilik Rekening</span>
           <input value={nama} onChange={(e) => setNama(e.target.value.toUpperCase())} placeholder="NAMA PEMILIK" className={inputCls} style={inputStyle} />
           <div className="mt-2">
-            <UkuranStepper label="Ukuran nama" value={ukuran.nama} onChange={(v) => setUk('nama', v)} />
+            <UkuranSlider label="Ukuran nama" value={ukuran.nama} max={800} onChange={(v) => setUk('nama', v)} onReset={() => setUk('nama', DEFAULT_SIZE.nama)} />
+            <PosisiAtasBawah
+              label="Posisi nama (atas ↕ bawah)"
+              offset={layout.nama.y - tpl.namaY}
+              onNudge={(d) => geserY('nama', d)}
+              onSet={(v) => setY('nama', tpl.namaY + v)}
+              onReset={() => setY('nama', tpl.namaY)}
+              range={300}
+            />
           </div>
           <div className="flex gap-2 mt-2 items-center">
             <span className="text-xs text-slate-400 shrink-0">Warna nama</span>
@@ -403,26 +428,9 @@ export default function StikerRekEditor() {
           </label>
         </div>
 
-        {/* POSISI LOGO */}
+        {/* TOMBOL CEPAT */}
         <div className={card}>
-          <span className={label}>Posisi Logo (Atas ↕ Bawah)</span>
-          {tpl.rows.map((r, i) => {
-            const key = `logo${i}`;
-            const aktif = !!bankOf(rek[i]?.bank);
-            return (
-              <div key={key} className={aktif ? '' : 'opacity-40 pointer-events-none'}>
-                <PosisiAtasBawah
-                  label={`Logo ${i + 1}${bankOf(rek[i]?.bank) ? ` (${bankOf(rek[i].bank).name})` : ''}`}
-                  offset={layout[key].y - r.logoY}
-                  onNudge={(d) => geserY(key, d)}
-                  onSet={(v) => setY(key, r.logoY + v)}
-                  onReset={() => setY(key, r.logoY)}
-                  range={300}
-                />
-              </div>
-            );
-          })}
-          <div className="grid grid-cols-2 gap-2 mt-3">
+          <div className="grid grid-cols-2 gap-2">
             <button onClick={tengahkanSemua} className={btn}>Tengahkan Semua</button>
             <button onClick={reset} className={btn}>Reset Semua</button>
           </div>
