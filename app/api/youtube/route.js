@@ -8,7 +8,11 @@ export async function POST(request) {
     const body = await request.json();
     const type = body.type || 'negative';
 
-    const YOUTUBE_API_KEY = "AIzaSyBNoLOXG7uflkFBtFUQ2lANlC5eAaWs3QY";
+    // Key disimpan di Environment Variable Vercel (YOUTUBE_API_KEY), bukan di kode.
+    const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY || '';
+    if (!YOUTUBE_API_KEY) {
+      return NextResponse.json({ success: true, data: [{ topik: "Server belum diatur", volume: 0, konteks: "YOUTUBE_API_KEY belum diisi di Environment Variables Vercel.", url: "#" }] });
+    }
 
     // 1. Ambil video terbaru Puan Maharani secara real-time
     const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent('Puan Maharani')}&type=video&order=date&maxResults=1&key=${YOUTUBE_API_KEY}`;
