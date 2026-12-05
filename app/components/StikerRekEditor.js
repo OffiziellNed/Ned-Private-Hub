@@ -19,6 +19,9 @@ const TEMPLATES = [
     garis: '/stiker/garis.png',
     w: 3125,
     h: 3125,
+    // Titik tengah gambar base (bukan tengah kanvas)
+    cx: 1565.5,
+    cy: 1558.5,
     // Posisi awal tiap kolom
     rows: [
       { logoY: 270, nomorY: 590, garisY: 780 },
@@ -46,6 +49,9 @@ const BANKS = [
 ];
 const bankOf = (id) => BANKS.find((b) => b.id === id);
 
+// Nomor rekening: hanya angka, otomatis diberi titik setiap 4 angka (0218.3549.86)
+const formatNomor = (v) => String(v).replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1.');
+
 const SNAP = 30;
 const WARNA_STANDAR = '#808080'; // RGB 128, 128, 128
 const DEFAULT_SIZE = { logo0: 210, logo1: 210, logo2: 210, nomor0: 335, nomor1: 335, nomor2: 335, nama: 280 };
@@ -53,11 +59,11 @@ const DEFAULT_SIZE = { logo0: 210, logo1: 210, logo2: 210, nomor0: 335, nomor1: 
 function defaultLayout(t) {
   const l = {};
   t.rows.forEach((r, i) => {
-    l[`logo${i}`] = { x: t.w / 2, y: r.logoY };
-    l[`nomor${i}`] = { x: t.w / 2, y: r.nomorY };
-    l[`garis${i}`] = { x: t.w / 2, y: r.garisY };
+    l[`logo${i}`] = { x: t.cx, y: r.logoY };
+    l[`nomor${i}`] = { x: t.cx, y: r.nomorY };
+    l[`garis${i}`] = { x: t.cx, y: r.garisY };
   });
-  l.nama = { x: t.w / 2, y: t.namaY };
+  l.nama = { x: t.cx, y: t.namaY };
   return l;
 }
 
@@ -113,7 +119,7 @@ export default function StikerRekEditor() {
   const [fontId, setFontId] = useState('achtung');
   const [rek, setRek] = useState([
     { bank: 'BNI', nomor: '0218.3549.86' },
-    { bank: 'MANDIRI', nomor: '1850.0065.67751' },
+    { bank: 'MANDIRI', nomor: formatNomor('1850006567751') },
     { bank: 'BSI', nomor: '7307.1346.88' },
   ]);
   const [nama, setNama] = useState('NOVILIS APRIANI');
@@ -192,8 +198,13 @@ export default function StikerRekEditor() {
       ctx.fillStyle = color;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, layout[key].x, layout[key].y);
-      newBoxes[key] = { x: layout[key].x - tw / 2, y: layout[key].y - size * 0.55, w: tw, h: size * 1.1 };
+      // Rata tengah berdasarkan bentuk huruf yang terlihat, bukan lebar kotak font
+      const m = ctx.measureText(text);
+      const kiri = m.actualBoundingBoxLeft ?? tw / 2;
+      const kanan = m.actualBoundingBoxRight ?? tw / 2;
+      const geser = (kanan - kiri) / 2;
+      ctx.fillText(text, layout[key].x - geser, layout[key].y);
+      newBoxes[key] = { x: layout[key].x - (kiri + kanan) / 2, y: layout[key].y - size * 0.55, w: kiri + kanan, h: size * 1.1 };
     };
 
     rek.forEach((r, i) => {
@@ -225,8 +236,8 @@ export default function StikerRekEditor() {
       }
       ctx.lineWidth = 5;
       ctx.strokeStyle = '#ec4899';
-      if (guides.v) { ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); }
-      if (guides.h) { ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke(); }
+      if (guides.v) { ctx.beginPath(); ctx.moveTo(tpl.cx, 0); ctx.lineTo(tpl.cx, H); ctx.stroke(); }
+      if (guides.h) { ctx.beginPath(); ctx.moveTo(0, tpl.cy); ctx.lineTo(W, tpl.cy); ctx.stroke(); }
     }
     ctx.restore();
   };
@@ -258,12 +269,12 @@ export default function StikerRekEditor() {
     if (!drag.current) return;
     const p = toCanvas(e);
     const { key, dx, dy } = drag.current;
-    let x = key.startsWith('garis') ? W / 2 : p.x - dx; // garis hanya naik-turun
+    let x = key.startsWith('garis') ? tpl.cx : p.x - dx; // garis hanya naik-turun
     let y = p.y - dy;
-    const v = Math.abs(x - W / 2) < SNAP;
-    const h = Math.abs(y - H / 2) < SNAP;
-    if (v) x = W / 2;
-    if (h) y = H / 2;
+    const v = Math.abs(x - tpl.cx) < SNAP;
+    const h = Math.abs(y - tpl.cy) < SNAP;
+    if (v) x = tpl.cx;
+    if (h) y = tpl.cy;
     setGuides({ v, h });
     setLayout((l) => ({ ...l, [key]: { x: Math.round(x), y: Math.round(y) } }));
   };
@@ -272,7 +283,7 @@ export default function StikerRekEditor() {
   const setUk = (key, v) => setUkuran((u) => ({ ...u, [key]: v }));
   const geserY = (key, dy) => { setSelected(key); setLayout((l) => ({ ...l, [key]: { ...l[key], y: l[key].y + dy } })); };
   const setY = (key, y) => { setSelected(key); setLayout((l) => ({ ...l, [key]: { ...l[key], y } })); };
-  const tengahkanSemua = () => setLayout((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, x: W / 2 }])));
+  const tengahkanSemua = () => setLayout((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, x: tpl.cx }])));
   const reset = () => { setLayout(defaultLayout(tpl)); setUkuran(DEFAULT_SIZE); };
   const setRekField = (i, field, value) => setRek((list) => list.map((r, j) => (j === i ? { ...r, [field]: value } : r)));
 
@@ -354,7 +365,7 @@ export default function StikerRekEditor() {
                     {BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                     <option value="">Kosong</option>
                   </select>
-                  <input value={r.nomor} onChange={(e) => setRekField(i, 'nomor', e.target.value)} placeholder={`Nomor rekening ${i + 1}`} className={inputCls} style={inputStyle} />
+                  <input value={r.nomor} inputMode="numeric" onChange={(e) => setRekField(i, 'nomor', formatNomor(e.target.value))} placeholder={`Nomor rekening ${i + 1}`} className={inputCls} style={inputStyle} />
                 </div>
                 <div className={`mt-2 pl-6 ${aktif ? '' : 'opacity-40 pointer-events-none'}`}>
                   <UkuranSlider label={`Ukuran logo ${bankOf(r.bank)?.name || ''}`} value={ukuran[`logo${i}`]} max={800} onChange={(v) => setUk(`logo${i}`, v)} onReset={() => setUk(`logo${i}`, DEFAULT_SIZE[`logo${i}`])} />
