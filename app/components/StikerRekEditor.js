@@ -43,6 +43,7 @@ const BANKS = [
 const bankOf = (id) => BANKS.find((b) => b.id === id);
 
 const SNAP = 30;
+const WARNA_STANDAR = '#808080'; // RGB 128, 128, 128
 const DEFAULT_SIZE = { logo: 210, nomor: 260, nama: 210 };
 const LABELS = { logo0: 'Logo 1', nomor0: 'Nomor 1', logo1: 'Logo 2', nomor1: 'Nomor 2', logo2: 'Logo 3', nomor2: 'Nomor 3', nama: 'Nama' };
 
@@ -112,6 +113,7 @@ export default function StikerRekEditor() {
 
   const warnaNama = () => {
     if (namaWarna === 'custom') return namaCustom;
+    if (namaWarna === 'standar') return WARNA_STANDAR;
     const i = Number(namaWarna.replace('bank', ''));
     return bankOf(rek[i]?.bank)?.color || namaCustom;
   };
@@ -311,9 +313,21 @@ export default function StikerRekEditor() {
             <span className="text-xs text-slate-400 shrink-0">Warna nama</span>
             <select value={namaWarna} onChange={(e) => setNamaWarna(e.target.value)} className="flex-1 min-w-0 border border-slate-700 text-xs rounded-lg px-2 py-2 outline-none" style={inputStyle}>
               {rek.map((r, i) => <option key={i} value={`bank${i}`}>Ikut bank {i + 1}{bankOf(r.bank) ? ` (${bankOf(r.bank).name})` : ''}</option>)}
-              <option value="custom">Pilih sendiri</option>
+              <option value="standar">Standar (RGB 128, 128, 128)</option>
+              <option value="custom">Bebas pilih warna</option>
             </select>
             {namaWarna === 'custom' && <input type="color" value={namaCustom} onChange={(e) => setNamaCustom(e.target.value)} className="w-10 h-8 rounded border border-slate-700 bg-transparent cursor-pointer" />}
+          </div>
+          <div className="flex gap-2 mt-2">
+            <button onClick={() => setNamaWarna('standar')} className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-semibold border transition-colors ${namaWarna === 'standar' ? 'border-orange-500 bg-orange-500/15 text-orange-300' : 'border-slate-700 text-slate-300 hover:bg-slate-800'}`}>
+              <span className="w-4 h-4 rounded-full border border-slate-500" style={{ backgroundColor: WARNA_STANDAR }} />
+              Standar
+            </button>
+            <label className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${namaWarna === 'custom' ? 'border-orange-500 bg-orange-500/15 text-orange-300' : 'border-slate-700 text-slate-300 hover:bg-slate-800'}`}>
+              <span className="w-4 h-4 rounded-full border border-slate-500" style={{ background: namaWarna === 'custom' ? namaCustom : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' }} />
+              Bebas pilih
+              <input type="color" value={namaCustom} onChange={(e) => { setNamaCustom(e.target.value); setNamaWarna('custom'); }} onClick={() => setNamaWarna('custom')} className="sr-only" />
+            </label>
           </div>
           <label className="flex items-center gap-2 mt-3 text-xs text-slate-400">
             <input type="checkbox" checked={autoFit} onChange={(e) => setAutoFit(e.target.checked)} />
