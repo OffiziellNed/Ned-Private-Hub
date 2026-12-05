@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import StikerRekEditor from './components/StikerRekEditor';
 
 // Memanggil kunci rahasia yang sudah disuntikkan Vercel secara otomatis
 // Data diambil lewat server Hub sendiri (/api/hub-db), bukan langsung ke Supabase.
@@ -2118,7 +2119,33 @@ Size: ${g.ukuran}
               <span className="text-[11px] text-slate-500">{GAME_APK_DATA.length} game • Auto board</span>
             </div>
           </button>
+
+          <button onClick={() => setView('stiker_rek')} className="flex items-center gap-4 px-6 py-5 bg-[#111827] hover:bg-slate-800 border border-slate-700/60 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-purple-500/10 hover:-translate-y-1 group justify-start">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm shrink-0">REK</div>
+            <div className="flex flex-col items-start">
+              <span className="text-base font-medium text-slate-200 group-hover:text-white transition-colors">Sticker Rek Whatsapp</span>
+              <span className="text-[11px] text-slate-500">Editor sticker rekening • Simpan PNG</span>
+            </div>
+          </button>
         </div>
+      </div>
+    );
+  }
+
+  // 5b. STICKER REK WHATSAPP - EDITOR
+  if (view === 'stiker_rek') {
+    return (
+      <div className="flex flex-col min-h-[100dvh] bg-[#0B0F19] text-slate-300 font-sans selection:bg-orange-500/30">
+        <header className="shrink-0 py-5 sm:py-7 px-4 bg-[#0B0F19] border-b-2 border-[#05070B] flex flex-col items-center justify-center relative z-30 shadow-md">
+          <button onClick={() => setView('shopee')} className="absolute left-4 top-6 sm:left-12 sm:top-1/2 sm:-translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-800/50 hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition-colors border border-slate-700/50">
+            <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+          </button>
+          <h2 className="text-lg sm:text-2xl font-bold text-slate-100 text-center">Sticker Rek Whatsapp</h2>
+          <p className="text-[10px] sm:text-sm text-slate-500 mt-1 text-center">Editor sticker rekening • Simpan PNG</p>
+        </header>
+        <main className="flex-1 px-4 py-6 sm:py-8">
+          <StikerRekEditor />
+        </main>
       </div>
     );
   }
