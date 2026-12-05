@@ -2,10 +2,11 @@
 
 // ============================================================
 // Editor Sticker Rekening WhatsApp
-// - Template "Model 3 in 1": gambar dasar berisi 4 kolom
+// - Template "Model 3 in 1": gambar dasar polos + 3 garis putus-putus
 //   (3 rekening: logo bank + nomor, 1 nama pemilik)
 // - Warna nomor rekening otomatis ikut warna bank-nya
-// - Objek bisa dipilih, digeser, diubah ukurannya, otomatis nempel ke tengah
+// - Tiap logo, nomor, garis, dan nama bisa diatur sendiri-sendiri
+// - Objek bisa digeser langsung di gambar, otomatis nempel ke tengah
 // - Hasil disimpan sebagai PNG transparan (resolusi asli template)
 // ============================================================
 import { useState, useEffect, useRef } from 'react';
@@ -14,17 +15,18 @@ const TEMPLATES = [
   {
     id: '3in1',
     name: 'Model 3 in 1',
-    base: '/stiker/model-3in1.webp',
+    base: '/stiker/base-polos.webp',
+    garis: '/stiker/garis.png',
     w: 3125,
     h: 3125,
-    // Posisi tengah tiap kolom (dibatasi garis putus-putus)
+    // Posisi awal tiap kolom
     rows: [
-      { logoY: 300, nomorY: 585 },
-      { logoY: 1075, nomorY: 1375 },
-      { logoY: 1905, nomorY: 2205 },
+      { logoY: 270, nomorY: 590, garisY: 780 },
+      { logoY: 1065, nomorY: 1385, garisY: 1606 },
+      { logoY: 1890, nomorY: 2210, garisY: 2450 },
     ],
-    namaY: 2770,
-    textMaxW: 2250,
+    namaY: 2775,
+    textMaxW: 2700,
   },
 ];
 
@@ -43,14 +45,15 @@ const BANKS = [
 const bankOf = (id) => BANKS.find((b) => b.id === id);
 
 const SNAP = 30;
-const DEFAULT_SIZE = { logo: 210, nomor: 260, nama: 210 };
-const LABELS = { logo0: 'Logo 1', nomor0: 'Nomor 1', logo1: 'Logo 2', nomor1: 'Nomor 2', logo2: 'Logo 3', nomor2: 'Nomor 3', nama: 'Nama' };
+const WARNA_STANDAR = '#808080'; // RGB 128, 128, 128
+const DEFAULT_SIZE = { logo0: 210, logo1: 210, logo2: 210, nomor0: 335, nomor1: 335, nomor2: 335, nama: 280 };
 
 function defaultLayout(t) {
   const l = {};
   t.rows.forEach((r, i) => {
     l[`logo${i}`] = { x: t.w / 2, y: r.logoY };
     l[`nomor${i}`] = { x: t.w / 2, y: r.nomorY };
+    l[`garis${i}`] = { x: t.w / 2, y: r.garisY };
   });
   l.nama = { x: t.w / 2, y: t.namaY };
   return l;
@@ -60,7 +63,38 @@ const fontFamilyOf = (id) => {
   const f = FONTS.find((x) => x.id === id) || FONTS[0];
   return f.url ? `"${f.family}"` : f.family;
 };
-const groupOf = (key) => (key.startsWith('logo') ? 'logo' : key.startsWith('nomor') ? 'nomor' : 'nama');
+
+// Pengatur ukuran tanpa batas atas: tombol − / + dan bisa diketik langsung
+function UkuranStepper({ label, value, onChange, step = 5 }) {
+  const ubah = (v) => onChange(Math.max(1, Math.round(Number(v) || 1)));
+  return (
+    <div className="flex items-center justify-between gap-2 py-1">
+      <span className="text-xs text-slate-400">{label}</span>
+      <div className="flex items-center gap-1">
+        <button onClick={() => ubah(value - step)} className="w-8 h-8 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-lg leading-none">−</button>
+        <input type="number" min={1} value={value} onChange={(e) => ubah(e.target.value)} className="w-20 h-8 text-center border border-slate-700 rounded-md text-sm outline-none focus:border-orange-500" style={{ backgroundColor: '#0B0F19', color: '#e2e8f0' }} />
+        <button onClick={() => ubah(value + step)} className="w-8 h-8 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-lg leading-none">+</button>
+      </div>
+    </div>
+  );
+}
+
+// Pengatur posisi atas-bawah: ▲ ▼, slider, reset
+function PosisiAtasBawah({ label, offset, onNudge, onSet, onReset, range = 400 }) {
+  return (
+    <div className="py-1">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs text-slate-400">{label}</span>
+        <div className="flex items-center gap-1">
+          <button onClick={() => onNudge(-10)} className="w-8 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200" title="Naik">▲</button>
+          <button onClick={() => onNudge(10)} className="w-8 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200" title="Turun">▼</button>
+          <button onClick={onReset} className="px-2 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Reset</button>
+        </div>
+      </div>
+      <input type="range" min={-range} max={range} value={Math.max(-range, Math.min(range, offset))} onChange={(e) => onSet(Number(e.target.value))} className="w-full accent-orange-500" />
+    </div>
+  );
+}
 
 export default function StikerRekEditor() {
   const canvasRef = useRef(null);
@@ -80,12 +114,11 @@ export default function StikerRekEditor() {
     { bank: 'BSI', nomor: '7307.1346.88' },
   ]);
   const [nama, setNama] = useState('NOVILIS APRIANI');
-  const [namaWarna, setNamaWarna] = useState('bank0'); // bank0 / bank1 / bank2 / custom
+  const [namaWarna, setNamaWarna] = useState('bank0'); // bank0 / bank1 / bank2 / standar / custom
   const [namaCustom, setNamaCustom] = useState('#333333');
   const [ukuran, setUkuran] = useState(DEFAULT_SIZE);
-  const [sizeKhusus, setSizeKhusus] = useState({}); // ukuran khusus per objek
   const [layout, setLayout] = useState(() => defaultLayout(TEMPLATES[0]));
-  const [autoFit, setAutoFit] = useState(true);
+  const [autoFit, setAutoFit] = useState(false);
   const [selected, setSelected] = useState(null);
   const [guides, setGuides] = useState({ v: false, h: false });
   const [, setTick] = useState(0);
@@ -99,9 +132,9 @@ export default function StikerRekEditor() {
     });
   }, []);
 
-  // Muat gambar (template + logo bank)
+  // Muat gambar (template, garis, logo bank)
   useEffect(() => {
-    [...TEMPLATES.map((t) => t.base), ...BANKS.map((b) => b.logo)].forEach((src) => {
+    [...TEMPLATES.flatMap((t) => [t.base, t.garis]), ...BANKS.map((b) => b.logo)].forEach((src) => {
       if (imgCache.current[src]) return;
       const img = new Image();
       img.onload = () => setTick((t) => t + 1);
@@ -112,10 +145,10 @@ export default function StikerRekEditor() {
 
   const warnaNama = () => {
     if (namaWarna === 'custom') return namaCustom;
+    if (namaWarna === 'standar') return WARNA_STANDAR;
     const i = Number(namaWarna.replace('bank', ''));
-    return bankOf(rek[i]?.bank)?.color || namaCustom;
+    return bankOf(rek[i]?.bank)?.color || WARNA_STANDAR;
   };
-  const sizeOf = (key) => sizeKhusus[key] ?? ukuran[groupOf(key)];
 
   const draw = (ctx, showUi) => {
     ctx.save();
@@ -126,12 +159,26 @@ export default function StikerRekEditor() {
     const base = imgCache.current[tpl.base];
     if (ready(base)) ctx.drawImage(base, 0, 0, W, H);
 
-    const family = fontFamilyOf(fontId);
     const newBoxes = {};
 
+    // --- Garis putus-putus ---
+    const garis = imgCache.current[tpl.garis];
+    if (ready(garis)) {
+      tpl.rows.forEach((_, i) => {
+        const k = `garis${i}`;
+        const w = garis.naturalWidth;
+        const h = garis.naturalHeight;
+        const x = layout[k].x - w / 2;
+        const y = layout[k].y - h / 2;
+        ctx.drawImage(garis, x, y, w, h);
+        newBoxes[k] = { x: x + 247, y: y - 10, w: w - 494, h: h + 20 };
+      });
+    }
+
+    const family = fontFamilyOf(fontId);
     const drawText = (key, text, color) => {
       if (!text) return;
-      let size = sizeOf(key);
+      let size = ukuran[key];
       ctx.font = `${size}px ${family}`;
       let tw = ctx.measureText(text).width;
       if (autoFit && tw > tpl.textMaxW) {
@@ -152,7 +199,7 @@ export default function StikerRekEditor() {
       const img = imgCache.current[b.logo];
       const lk = `logo${i}`;
       if (ready(img)) {
-        const h = sizeOf(lk) * b.logoScale;
+        const h = ukuran[lk] * b.logoScale;
         const w = (img.naturalWidth / img.naturalHeight) * h;
         const x = layout[lk].x - w / 2;
         const y = layout[lk].y - h / 2;
@@ -208,7 +255,7 @@ export default function StikerRekEditor() {
     if (!drag.current) return;
     const p = toCanvas(e);
     const { key, dx, dy } = drag.current;
-    let x = p.x - dx;
+    let x = key.startsWith('garis') ? W / 2 : p.x - dx; // garis hanya naik-turun
     let y = p.y - dy;
     const v = Math.abs(x - W / 2) < SNAP;
     const h = Math.abs(y - H / 2) < SNAP;
@@ -219,18 +266,12 @@ export default function StikerRekEditor() {
   };
   const onUp = () => { drag.current = null; setGuides({ v: false, h: false }); };
 
+  const setUk = (key, v) => setUkuran((u) => ({ ...u, [key]: v }));
+  const geserY = (key, dy) => { setSelected(key); setLayout((l) => ({ ...l, [key]: { ...l[key], y: l[key].y + dy } })); };
+  const setY = (key, y) => { setSelected(key); setLayout((l) => ({ ...l, [key]: { ...l[key], y } })); };
   const tengahkanSemua = () => setLayout((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, x: W / 2 }])));
-  const reset = () => { setLayout(defaultLayout(tpl)); setSizeKhusus({}); setUkuran(DEFAULT_SIZE); };
-  const geserLogo = (i, dy) => {
-    const key = `logo${i}`;
-    setSelected(key);
-    setLayout((l) => ({ ...l, [key]: { ...l[key], y: l[key].y + dy } }));
-  };
-  const setRekField =(i, field, value) => setRek((list) => list.map((r, j) => (j === i ? { ...r, [field]: value } : r)));
-  const setUkuranGrup = (k, v) => {
-    setUkuran((u) => ({ ...u, [k]: v }));
-    setSizeKhusus((o) => Object.fromEntries(Object.entries(o).filter(([key]) => groupOf(key) !== k)));
-  };
+  const reset = () => { setLayout(defaultLayout(tpl)); setUkuran(DEFAULT_SIZE); };
+  const setRekField = (i, field, value) => setRek((list) => list.map((r, j) => (j === i ? { ...r, [field]: value } : r)));
 
   const simpanPng = () => {
     const c = document.createElement('canvas');
@@ -249,29 +290,32 @@ export default function StikerRekEditor() {
   const label = 'text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-1.5 block';
   const card = 'bg-[#111827] border border-slate-800 rounded-2xl p-4';
   const btn = 'py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200';
+  const pilihanWarna = (aktif) => `flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-semibold border transition-colors ${aktif ? 'border-orange-500 bg-orange-500/15 text-orange-300' : 'border-slate-700 text-slate-300 hover:bg-slate-800'}`;
 
   return (
     <div className="flex flex-col lg:flex-row gap-5 w-full max-w-6xl mx-auto">
       {/* KANVAS */}
       <div className="flex-1 min-w-0 lg:max-w-[600px]">
-        <div className="rounded-2xl border border-slate-800 p-3 sm:p-5" style={{ backgroundColor: '#0B0F19', backgroundImage: 'linear-gradient(45deg,#111827 25%,transparent 25%),linear-gradient(-45deg,#111827 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111827 75%),linear-gradient(-45deg,transparent 75%,#111827 75%)', backgroundSize: '24px 24px', backgroundPosition: '0 0,0 12px,12px -12px,-12px 0' }}>
-          <canvas
-            ref={canvasRef}
-            width={W}
-            height={H}
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerCancel={onUp}
-            className="w-full h-auto cursor-move select-none"
-            style={{ touchAction: 'none' }}
-          />
+        <div className="lg:sticky lg:top-4">
+          <div className="rounded-2xl border border-slate-800 p-3 sm:p-5" style={{ backgroundColor: '#0B0F19', backgroundImage: 'linear-gradient(45deg,#111827 25%,transparent 25%),linear-gradient(-45deg,#111827 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111827 75%),linear-gradient(-45deg,transparent 75%,#111827 75%)', backgroundSize: '24px 24px', backgroundPosition: '0 0,0 12px,12px -12px,-12px 0' }}>
+            <canvas
+              ref={canvasRef}
+              width={W}
+              height={H}
+              onPointerDown={onDown}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerCancel={onUp}
+              className="w-full h-auto cursor-move select-none"
+              style={{ touchAction: 'none' }}
+            />
+          </div>
+          <p className="text-[11px] text-slate-500 mt-2 text-center">Klik objek untuk memilih, geser untuk memindah. Objek otomatis nempel ke tengah (garis pink).</p>
+          <button onClick={simpanPng} className="mt-4 w-full py-3.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold transition-colors flex items-center justify-center gap-2">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" /></svg>
+            Simpan PNG
+          </button>
         </div>
-        <p className="text-[11px] text-slate-500 mt-2 text-center">Klik objek untuk memilih, geser untuk memindah. Objek otomatis nempel ke tengah (garis pink).</p>
-        <button onClick={simpanPng} className="mt-4 w-full py-3.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold transition-colors flex items-center justify-center gap-2">
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" /></svg>
-          Simpan PNG
-        </button>
       </div>
 
       {/* PANEL PENGATURAN */}
@@ -293,79 +337,94 @@ export default function StikerRekEditor() {
           </div>
         </div>
 
+        {/* DATA REKENING: tiap rekening punya ukuran logo, ukuran nomor, dan garisnya sendiri */}
         <div className={card}>
           <span className={label}>Data Rekening (warna font ikut bank)</span>
-          {rek.map((r, i) => (
-            <div key={i} className="flex gap-2 mb-2 items-center">
-              <span className="w-4 h-4 rounded-full shrink-0 border border-slate-600" style={{ backgroundColor: bankOf(r.bank)?.color || 'transparent' }} />
-              <select value={r.bank} onChange={(e) => setRekField(i, 'bank', e.target.value)} className="w-28 shrink-0 border border-slate-700 text-sm rounded-lg px-2 py-2.5 outline-none focus:border-orange-500" style={inputStyle}>
-                {BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                <option value="">Kosong</option>
-              </select>
-              <input value={r.nomor} onChange={(e) => setRekField(i, 'nomor', e.target.value)} placeholder={`Nomor rekening ${i + 1}`} className={inputCls} style={inputStyle} />
-            </div>
-          ))}
-          <span className={`${label} mt-4`}>Nama Pemilik Rekening</span>
-          <input value={nama} onChange={(e) => setNama(e.target.value.toUpperCase())} placeholder="NAMA PEMILIK" className={inputCls} style={inputStyle} />
-          <div className="flex gap-2 mt-2 items-center">
-            <span className="text-xs text-slate-400 shrink-0">Warna nama</span>
-            <select value={namaWarna} onChange={(e) => setNamaWarna(e.target.value)} className="flex-1 min-w-0 border border-slate-700 text-xs rounded-lg px-2 py-2 outline-none" style={inputStyle}>
-              {rek.map((r, i) => <option key={i} value={`bank${i}`}>Ikut bank {i + 1}{bankOf(r.bank) ? ` (${bankOf(r.bank).name})` : ''}</option>)}
-              <option value="custom">Pilih sendiri</option>
-            </select>
-            {namaWarna === 'custom' && <input type="color" value={namaCustom} onChange={(e) => setNamaCustom(e.target.value)} className="w-10 h-8 rounded border border-slate-700 bg-transparent cursor-pointer" />}
-          </div>
-          <label className="flex items-center gap-2 mt-3 text-xs text-slate-400">
-            <input type="checkbox" checked={autoFit} onChange={(e) => setAutoFit(e.target.checked)} />
-            Teks otomatis mengecil kalau terlalu panjang
-          </label>
-        </div>
-
-        <div className={card}>
-          <span className={label}>Posisi Logo (Atas ↕ Bawah)</span>
-          {tpl.rows.map((r, i) => {
-            const key = `logo${i}`;
-            const geser = layout[key].y - r.logoY;
-            const aktif = !!bankOf(rek[i]?.bank);
+          {rek.map((r, i) => {
+            const aktif = !!bankOf(r.bank);
             return (
-              <div key={key} className={`mb-3 ${aktif ? '' : 'opacity-40 pointer-events-none'}`}>
-                <div className="flex items-center justify-between text-sm text-slate-300 mb-1">
-                  <span>Logo {i + 1}{bankOf(rek[i]?.bank) ? ` (${bankOf(rek[i].bank).name})` : ''}</span>
-                  <div className="flex items-center gap-1">
-                    <button onClick={() => geserLogo(i, -10)} className="w-8 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200" title="Naik">▲</button>
-                    <button onClick={() => geserLogo(i, 10)} className="w-8 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200" title="Turun">▼</button>
-                    <button onClick={() => setLayout((l) => ({ ...l, [key]: { ...l[key], y: r.logoY } }))} className="px-2 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Reset</button>
-                  </div>
+              <div key={i} className="mb-4 pb-4 border-b border-slate-800 last:border-b-0 last:mb-0 last:pb-0">
+                <div className="flex gap-2 items-center">
+                  <span className="text-xs font-bold text-slate-500 w-4 shrink-0">{i + 1}</span>
+                  <span className="w-4 h-4 rounded-full shrink-0 border border-slate-600" style={{ backgroundColor: bankOf(r.bank)?.color || 'transparent' }} />
+                  <select value={r.bank} onChange={(e) => setRekField(i, 'bank', e.target.value)} className="w-28 shrink-0 border border-slate-700 text-sm rounded-lg px-2 py-2.5 outline-none focus:border-orange-500" style={inputStyle}>
+                    {BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                    <option value="">Kosong</option>
+                  </select>
+                  <input value={r.nomor} onChange={(e) => setRekField(i, 'nomor', e.target.value)} placeholder={`Nomor rekening ${i + 1}`} className={inputCls} style={inputStyle} />
                 </div>
-                <input type="range" min={-300} max={300} value={geser} onChange={(e) => { setSelected(key); setLayout((l) => ({ ...l, [key]: { ...l[key], y: r.logoY + Number(e.target.value) } })); }} className="w-full accent-orange-500" />
+                <div className={`mt-2 pl-6 ${aktif ? '' : 'opacity-40 pointer-events-none'}`}>
+                  <UkuranStepper label={`Ukuran logo ${bankOf(r.bank)?.name || ''}`} value={ukuran[`logo${i}`]} onChange={(v) => setUk(`logo${i}`, v)} />
+                  <UkuranStepper label="Ukuran nomor" value={ukuran[`nomor${i}`]} onChange={(v) => setUk(`nomor${i}`, v)} />
+                </div>
+                <div className="mt-1 pl-6">
+                  <PosisiAtasBawah
+                    label={`Garis ${i + 1} (atas ↕ bawah)`}
+                    offset={layout[`garis${i}`].y - tpl.rows[i].garisY}
+                    onNudge={(d) => geserY(`garis${i}`, d)}
+                    onSet={(v) => setY(`garis${i}`, tpl.rows[i].garisY + v)}
+                    onReset={() => setY(`garis${i}`, tpl.rows[i].garisY)}
+                  />
+                </div>
               </div>
             );
           })}
         </div>
 
+        {/* NAMA */}
         <div className={card}>
-          <span className={label}>Ukuran Objek</span>
-          {[['logo', 'Semua logo', 80, 450], ['nomor', 'Semua nomor', 80, 420], ['nama', 'Nama', 60, 360]].map(([k, t, mn, mx]) => (
-            <div key={k} className="mb-2">
-              <div className="flex justify-between text-sm text-slate-300"><span>{t}</span><span className="text-slate-500 text-xs">{ukuran[k]}</span></div>
-              <input type="range" min={mn} max={mx} value={ukuran[k]} onChange={(e) => setUkuranGrup(k, Number(e.target.value))} className="w-full accent-orange-500" />
-            </div>
-          ))}
+          <span className={label}>Nama Pemilik Rekening</span>
+          <input value={nama} onChange={(e) => setNama(e.target.value.toUpperCase())} placeholder="NAMA PEMILIK" className={inputCls} style={inputStyle} />
+          <div className="mt-2">
+            <UkuranStepper label="Ukuran nama" value={ukuran.nama} onChange={(v) => setUk('nama', v)} />
+          </div>
+          <div className="flex gap-2 mt-2 items-center">
+            <span className="text-xs text-slate-400 shrink-0">Warna nama</span>
+            <select value={namaWarna} onChange={(e) => setNamaWarna(e.target.value)} className="flex-1 min-w-0 border border-slate-700 text-xs rounded-lg px-2 py-2 outline-none" style={inputStyle}>
+              {rek.map((r, i) => <option key={i} value={`bank${i}`}>Ikut bank {i + 1}{bankOf(r.bank) ? ` (${bankOf(r.bank).name})` : ''}</option>)}
+              <option value="standar">Standar (RGB 128, 128, 128)</option>
+              <option value="custom">Bebas pilih warna</option>
+            </select>
+          </div>
+          <div className="flex gap-2 mt-2">
+            <button onClick={() => setNamaWarna('standar')} className={pilihanWarna(namaWarna === 'standar')}>
+              <span className="w-4 h-4 rounded-full border border-slate-500" style={{ backgroundColor: WARNA_STANDAR }} />
+              Standar
+            </button>
+            <label className={`${pilihanWarna(namaWarna === 'custom')} cursor-pointer`}>
+              <span className="w-4 h-4 rounded-full border border-slate-500" style={{ background: namaWarna === 'custom' ? namaCustom : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' }} />
+              Bebas pilih
+              <input type="color" value={namaCustom} onChange={(e) => { setNamaCustom(e.target.value); setNamaWarna('custom'); }} onClick={() => setNamaWarna('custom')} className="sr-only" />
+            </label>
+          </div>
+          <label className="flex items-center gap-2 mt-3 text-xs text-slate-400">
+            <input type="checkbox" checked={autoFit} onChange={(e) => setAutoFit(e.target.checked)} />
+            Teks otomatis mengecil kalau keluar dari stiker
+          </label>
+        </div>
 
-          {selected && (
-            <div className="mt-2 p-3 rounded-lg bg-purple-500/10 ring-1 ring-purple-500/40">
-              <div className="flex justify-between items-center text-sm text-purple-200 mb-1">
-                <span>Dipilih: {LABELS[selected]}</span>
-                <span className="text-xs">{Math.round(sizeOf(selected))}</span>
+        {/* POSISI LOGO */}
+        <div className={card}>
+          <span className={label}>Posisi Logo (Atas ↕ Bawah)</span>
+          {tpl.rows.map((r, i) => {
+            const key = `logo${i}`;
+            const aktif = !!bankOf(rek[i]?.bank);
+            return (
+              <div key={key} className={aktif ? '' : 'opacity-40 pointer-events-none'}>
+                <PosisiAtasBawah
+                  label={`Logo ${i + 1}${bankOf(rek[i]?.bank) ? ` (${bankOf(rek[i].bank).name})` : ''}`}
+                  offset={layout[key].y - r.logoY}
+                  onNudge={(d) => geserY(key, d)}
+                  onSet={(v) => setY(key, r.logoY + v)}
+                  onReset={() => setY(key, r.logoY)}
+                  range={300}
+                />
               </div>
-              <input type="range" min={60} max={450} value={sizeOf(selected)} onChange={(e) => setSizeKhusus({ ...sizeKhusus, [selected]: Number(e.target.value) })} className="w-full accent-purple-500" />
-              <button onClick={() => setLayout((l) => ({ ...l, [selected]: { ...l[selected], x: W / 2 } }))} className={`${btn} w-full mt-2`}>Tengahkan objek ini</button>
-            </div>
-          )}
-
+            );
+          })}
           <div className="grid grid-cols-2 gap-2 mt-3">
             <button onClick={tengahkanSemua} className={btn}>Tengahkan Semua</button>
-            <button onClick={reset} className={btn}>Reset Posisi & Ukuran</button>
+            <button onClick={reset} className={btn}>Reset Semua</button>
           </div>
         </div>
       </div>
