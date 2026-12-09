@@ -42,11 +42,15 @@ const generateAngsuranData = () => {
   return data;
 };
 
+// Link download langsung ePSXe (Mediafire)
+const EPSXE_DOWNLOAD_LINK = 'https://download2262.mediafire.com/m9jvdk1q387gjPvz297XbI06x0ta5CQA3ogBm6rFoBRg3iOXfeEg7pu6tKJXJyzh8IeoAt0-1SdRvoFccAnyFBiXfEefkTzqdHDkg3GSqoemTcpkkP9aZ0oasfVvrBbzQ4-S037tMTSRS_Keu2-w87zlX5dY4uwsMGiP2mLjUfwk/y2ze58to38d6va8/ePSXe.apk';
+
 const GAME_PS1_DATA = [
   {
     "no": 1,
     "nama": "Disney Pixar Toys Story",
     "link": "https://www.mediafire.com/file/irdy26d742ipsck/Disney-Pixar_Toy_Story_2_-_Buzz_Lightyear_to_the_Rescue%2521_%2528USA%2529.bin/file",
+    "download": "https://download853.mediafire.com/bne0p42e92pgQIEgqEze0nE8iivTLq4bj2gyj1n0W6mTXvnU5VnNsGggvuPqEoiahB75MkUn5TAjJPLZv_oqPFgscEroz_k_e78RrnSe_ZOXeklHuhHsNHwB-bCdnurfHFBuN-rd3T0niwp3551kjWjnCSBJYvOimmr649wbvCXE/irdy26d742ipsck/Disney-Pixar+Toy+Story+2+-+Buzz+Lightyear+to+the+Rescue%21+%28USA%29.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -57,6 +61,7 @@ const GAME_PS1_DATA = [
     "no": 2,
     "nama": "Harvest Moon - Back to Nature",
     "link": "https://www.mediafire.com/file/v3qfdwcnttvcyhh/Harvest_Moon_-_Back_to_Nature_%2528_Indonesia_%2529_.bin/file",
+    "download": "https://download1346.mediafire.com/112ki4hk9vagunru0e0kDjysWeSMBw_puGmFkLN7XukrsIpgYsi__C3rInRgKhHUhkBLOu7M78LwCPrvcoK1JOevknjBeHbRNEANSp2QszkybsMENmqpB8Ov1OzNzr9WUZXmoOptIVFaKB4wyRi8YDqitpFIxfAEQPXBC7l_20zs/v3qfdwcnttvcyhh/Harvest+Moon+-+Back+to+Nature+%28+Indonesia+%29+.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -67,6 +72,7 @@ const GAME_PS1_DATA = [
     "no": 3,
     "nama": "Nascar Rumble",
     "link": "https://www.mediafire.com/file/q172fhpvc8xqj8w/NASCAR_Rumble_%2528USA%2529.bin/file",
+    "download": "https://download1580.mediafire.com/n7ehebf1g2agO9Y6p53WYY-59qR6ek9H3ML3TLZQSdHBRI--Y_CylWWmWLk0h1jXZlL1VFMgo3sDG6ib1S9_CI2lkK7UYZZZOdIPHZY05cTlo6z8PbiZCaCgCBintf9di1b5fqQqeu8hVDvb5He-c1goQKC4k2T0Z3Q_Iloihvwl/q172fhpvc8xqj8w/NASCAR+Rumble+%28USA%29.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -87,6 +93,7 @@ const GAME_PS1_DATA = [
     "no": 5,
     "nama": "Metal Slug X",
     "link": "https://www.mediafire.com/file/lqv4xoci5rotuzp/Metal_Slug_X.bin/file",
+    "download": "https://download2353.mediafire.com/kzwt8fec7f7g6zR9C7BZrRaosw4eE8qn5YzZObB17l7LXIH3OUZnJctKMSmuCK67DSYGGhvT0oyEDlIKLDEzQx6no7J7-yX8GZ5cgoKAZvRjUgTeBByKT7hZ4dkPvHNqCkQceAsCIbxILU2YTd0LqXIhoEBTcemuFl9__PHLS061/lqv4xoci5rotuzp/Metal+Slug+X.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -107,6 +114,7 @@ const GAME_PS1_DATA = [
     "no": 7,
     "nama": "Tony Hawk",
     "link": "https://www.mediafire.com/file/ss16373lufhxstk/Tony_Hawk%2527s_Pro_Skater.bin/file",
+    "download": "https://download1527.mediafire.com/0majcjvxh3pgOpv0PJzdhzsLakuJ68d5TKRuy_X9t6R4zAZpLj2LwYdkbRAiDQrmJbeFfb9pwIE2dds6Cjeq1iUb62F2KKcoxMUyc1pmqCeyr9pq5xLX_ifbwbOF12YpO7s8o0i3mDhgkXFHfifK1AFsJpZObcHo1hrUJpz5aCSF/ss16373lufhxstk/Tony+Hawk%5C%27s+Pro+Skater.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -127,6 +135,7 @@ const GAME_PS1_DATA = [
     "no": 9,
     "nama": "Gran Turismo",
     "link": "https://www.mediafire.com/file/k4h1kjc2kgjvw8b/Gran_Turismo_%2528v1.1%2529.bin/file",
+    "download": "https://download1650.mediafire.com/kjelibnwifxgPGawKLY2DmNl92hch9X_kNVRE2N93W-MBTXXctXW9QrmGEecr7ukRDvkA9fM5zIB26AJtt-wrWVCUUbILPPDr50AaVfqRO7I4O7Uc9sUNrMQ7SjthmXnQNRPt8SeWW7Was1wENM39scUGstQ8iU_pjfZvKneGY-D/k4h1kjc2kgjvw8b/Gran+Turismo+%28v1.1%29.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -137,6 +146,7 @@ const GAME_PS1_DATA = [
     "no": 10,
     "nama": "Gran Turismo 2",
     "link": "https://www.mediafire.com/file/prv9pjy7ayslxge/Gran_Turismo_2_.bin/file",
+    "download": "https://download1475.mediafire.com/1orp26zy0t1gIb9mMqhq2qUYdhIHiWj0dcVKrpHJ3nqaU3I5jG4kM098-6SIHayPP_iPkJ4uI5lYgJgiqlTXtXEeMDzYitSqgjY5aVQj2pKUrGMQWFq-azila21kQ5xLAoXO8emknJBL4o2_B9EyH81jZDwmCC6LK8wFCO7lf-in/prv9pjy7ayslxge/Gran+Turismo+2+.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -147,6 +157,7 @@ const GAME_PS1_DATA = [
     "no": 11,
     "nama": "Jackie Chan Stuntmaster",
     "link": "https://www.mediafire.com/file/knmb2vu9bx56pcp/Jackie_Chan_Stuntmaster.bin/file",
+    "download": "https://download1507.mediafire.com/n9i8kkicp7agMr5iroaimsbR99HZX6vHD0iggvLzKlba_FgwIz0pv6Vs4rsTfyavUBTiCFStFMo_Kor7Emo5Y543SQLT2bMPyETmICoDwQjTn18oSE8wn2lKIypgUdPKwWG3bLeyDelRiOW81S4IhX-6Qn0VA_q-cmDdquNAw5rE/knmb2vu9bx56pcp/Jackie+Chan+Stuntmaster.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -167,6 +178,7 @@ const GAME_PS1_DATA = [
     "no": 13,
     "nama": "Tenchu",
     "link": "https://www.mediafire.com/file/9rzoovjtlzztdsr/Tenchu_-_Stealth_Assassins.bin/file",
+    "download": "https://download1335.mediafire.com/ow3ema7ui2ugo2upYHX3eK9WjkbsYgr1MbGBSomjtQFo_tRKuM6d1zLBjcgFhecM6oKgV--L9CrPEFjJc02xafI3Z7RjUTSGi3HQSgrPDzjIs5Q--OEMB-sElwqZcDLg-y2Fx6Hn1H_P82ZNBXEi6oHBMgRV3XBKp90thKuggMdA/9rzoovjtlzztdsr/Tenchu+-+Stealth+Assassins.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -177,6 +189,7 @@ const GAME_PS1_DATA = [
     "no": 14,
     "nama": "CTR",
     "link": "https://www.mediafire.com/file/5lq44sn40n2rpjr/CTR_-_Crash_Team_Racing.bin/file",
+    "download": "https://download1510.mediafire.com/othzbpqx5nogVlfhgAVmAi16hcbwaCNrStA6XtIS0UM0-y4p05JIw9L2O4mJDbER9f-H7djAWiLjYGss9rTUU0vVVncw40OSUN_C1VQTXfI7UODZO1FNZaXwquD-qB-_goFcvC4UplBWP8umlrNRqTSr5Tf2wDPsYzpzLLxYDR-R/5lq44sn40n2rpjr/CTR+-+Crash+Team+Racing.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -197,6 +210,7 @@ const GAME_PS1_DATA = [
     "no": 16,
     "nama": "GTA 2",
     "link": "https://www.mediafire.com/file/y5v9fuhqipx6lzc/Grand_Theft_Auto_2.bin/file",
+    "download": "https://download1348.mediafire.com/fguedwxsv2ygq9bkCn-9SfeY9n8ott87pPM4V_ELZDu_6hW8_Wz0IGKJ3xFHNZvtaoz7kzbFjy1BDWrg2bJlcyWBc6L0lE4yvJYkkkk_p95z0BYMW2toZtTU9fCmXd_iz4mNvJVRrFLClAxoYLcqk8rxtyvnES584-9DdfD8VihK/y5v9fuhqipx6lzc/Grand+Theft+Auto+2.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -207,6 +221,7 @@ const GAME_PS1_DATA = [
     "no": 17,
     "nama": "Naruto - Shinobi no Sato no Jintori Gassen",
     "link": "https://www.mediafire.com/file/b81cvq9x1aw0jxf/Naruto_-_Shinobi_no_Sato_no_Jintori_Gassen_.bin/file",
+    "download": "https://download1336.mediafire.com/xiwqla4aqmsghGRjsQs4rfDhUpFr3VMabcIWTGQ52ML8l6rjRzXA2U7Hj7GAGPuKPWyHgy0PRndG_UJZDvswoQBePsnf4uzALlFRDA-lbm9bECftyuE-IvwU9P-Pcaf-6jn1ZuXeg2jGO0mf8HPQEA7EFqKEjQFjxzsrLNigDYcV/b81cvq9x1aw0jxf/Naruto+-+Shinobi+no+Sato+no+Jintori+Gassen+.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -217,6 +232,7 @@ const GAME_PS1_DATA = [
     "no": 18,
     "nama": "WWF SmackDown! 2",
     "link": "https://www.mediafire.com/file/exwiz57hn7mazws/WWF_SmackDown%2521_2_.bin/file",
+    "download": "https://download1077.mediafire.com/v8b01vof8tmgyoqfaWxPEeHHkcPBlzqErXRBSYQU2h5-P_FKMboIvO7RHzdqaqyA5dpIo-s7-38UETObsaBax9aLo33N1KITrA8DrHJzkSjJuBtrX2kxZrcrLn33wTnDdU1p1jJX4KKdAQu7enHmGboecVbPNYab7KPnaxpJSn1r/exwiz57hn7mazws/WWF+SmackDown%21+2+.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -227,6 +243,7 @@ const GAME_PS1_DATA = [
     "no": 19,
     "nama": "Celebrity Death Match MTV",
     "link": "https://www.mediafire.com/file/71tx1phikn2btca/MTV_Celebrity_Deathmatch.bin/file",
+    "download": "https://download1474.mediafire.com/lcx21b88xyggO--5SwZLWtAU7uTYVMLJ72jbv0-lOhZJ3j1Z7xx5S1NDSZp-kMyCleKQKPmPmVwWNOnudxa96DxpW7ThMlTpiLZsnpaWiM0XszJbett2nv3h-M5NtNiU_P38kaXhRL4GrzFXNrUWXUdaNlwz4ilby3Eqmw0cpvCS/71tx1phikn2btca/MTV+Celebrity+Deathmatch.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -235,56 +252,39 @@ const GAME_PS1_DATA = [
   },
   {
     "no": 20,
-    "nama": "DINO CRISIS",
-    "link": "https://www.mediafire.com/folder/96lz9mr54gdgc/DINO_CRISIS",
+    "nama": "DIGIMON WORLD",
+    "link": "https://www.mediafire.com/file/wl5y7ece4xmdyz5/Digimon_World.bin/file",
+    "download": "https://download1077.mediafire.com/lzgkt0t1v3ggZPR1u_-7mSuxsF5MDf-o1KDTNmgjvnmEb2LGKvfQ3IOTxkCJ2nJJDRg8mykbRt9juD-BxfBvmJHEAJP7DtGwTojebU5hXUwFz0xlq3lg_7YMrb_6f9G_ffEfWGpG-UqkR2gYZx97cQnjP1sFb5mwLl0IRuydA34f/wl5y7ece4xmdyz5/Digimon+World.bin",
     "platform": "Mediafire",
-    "tipe": "Folder",
-    "jumlah": "",
+    "tipe": "File BIN",
+    "jumlah": "-",
     "status": "OK",
     "keterangan": ""
   },
   {
     "no": 21,
-    "nama": "DIGIMON WORLD",
-    "link": "https://www.mediafire.com/file/wl5y7ece4xmdyz5/Digimon_World.bin/file",
+    "nama": "My Disney Kitchen",
+    "link": "https://www.mediafire.com/file/5h33xayp0cjyg6v/My_Disney_Kitchen.bin/file",
+    "download": "https://download948.mediafire.com/24p1juajud7gBbfRGtxbwrAwsWB_k4oNWPv81lp7JFXL5Rk_i2jkAq6or_8toXNUIMlz65rEs2j45UdZdN05rKwuSFcuAY9nJ3fMLrj-nsJVdAKwfXgyksBPqY7kZzkOCNiPLRd4sVPIOa1E06atDDZL9KdycCzTEIBG2h07zWtx/5h33xayp0cjyg6v/My+Disney+Kitchen.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
-    "status": "OK",
+    "status": "Duplikat",
     "keterangan": ""
   },
   {
     "no": 22,
-    "nama": "FINAL FANTASY VII",
-    "link": "https://www.mediafire.com/file/gpuzfygkznfel9t/Final_Fantasy_VII_.bin/file",
+    "nama": "Crash Bandicoot",
+    "link": "https://www.mediafire.com/file/0qs8sxt0uots935/Crash_Bandicoot.bin/file",
+    "download": "https://download843.mediafire.com/3lap8hxj860gtA3SSf0SN8FPPbCfu5EncliEk8_bOpobMVeoRwpAtBPuk_sfk1sH9IfxQGISUXaQL2gJsT-HKYBTCYw7Vj9AA5FGdUx5rK3tmuR6zZn0E-ojlURf9h_R7AVlyQMwoDokFbTQY9_rLhcGMfzM8Op9cSihbH7W_fnQ/0qs8sxt0uots935/Crash+Bandicoot.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
-    "status": "OK",
+    "status": "Duplikat",
     "keterangan": ""
   },
   {
     "no": 23,
-    "nama": "My Disney Kitchen",
-    "link": "https://www.mediafire.com/file/5h33xayp0cjyg6v/My_Disney_Kitchen.bin/file",
-    "platform": "Mediafire",
-    "tipe": "File BIN",
-    "jumlah": "-",
-    "status": "Duplikat",
-    "keterangan": ""
-  },
-  {
-    "no": 24,
-    "nama": "Crash Bandicoot",
-    "link": "https://www.mediafire.com/file/0qs8sxt0uots935/Crash_Bandicoot.bin/file",
-    "platform": "Mediafire",
-    "tipe": "File BIN",
-    "jumlah": "-",
-    "status": "Duplikat",
-    "keterangan": ""
-  },
-  {
-    "no": 25,
     "nama": "TARZAN",
     "link": "https://drive.google.com/drive/folders/1JOKLXBkePolMTbMcOMTPOVJ3JkVghowt?usp=sharing",
     "platform": "Google Drive",
@@ -294,9 +294,32 @@ const GAME_PS1_DATA = [
     "keterangan": "2 Files"
   },
   {
-    "no": 26,
+    "no": 24,
     "nama": "WINNING ELEVEN 2002",
     "link": "https://www.mediafire.com/file/s5z41ct7nq57awl/World_Soccer_Winning_Eleven_2002_%2528Japan%2529_%2528Track_1%2529_%255BEnglish%255D.bin/file",
+    "download": "https://download1475.mediafire.com/6ofy8cs7etagG2WzISB-paRZFi2q7DJnSJ3BxZtD1Yb5P_FpJA4FfFNwlc665BYVNZr75tsuD8HGn-8tOCExAWs2FdXep7QMWyp5LplD4bRzmhHKQAE0ODU-i5iB2ZoUgU0EfrVTbRjwUJc6AbXOmDtKGMem1uBTzI-v9h-a-MEX/s5z41ct7nq57awl/World+Soccer+Winning+Eleven+2002+%28Japan%29+%28Track+1%29+%5BEnglish%5D.bin",
+    "platform": "Mediafire",
+    "tipe": "File BIN",
+    "jumlah": "-",
+    "status": "OK",
+    "keterangan": ""
+  },
+  {
+    "no": 25,
+    "nama": "SARGES HEROE'S 2",
+    "link": "https://www.mediafire.com/file/iqotdjswd3s5zk1/Army_Men_-_Sarge%2527s_Heroes.bin/file",
+    "download": "https://download947.mediafire.com/hpzykybvld7gQd0NLY5o1SHfD2dbYdjMCQrNXPtabTq450ARRzwP6CdIWTUGAsqP9CmmkLMNHwAUaXtv73mLBwwPWMJUYvSTJAvg5w5byKGnrR9UAtloYQqguzkvAWuESTODn38r7NCnCS_vdkVn_gh9_--CGQrqF6w4wNTXPQSG/iqotdjswd3s5zk1/Army+Men+-+Sarge%5C%27s+Heroes.bin",
+    "platform": "Mediafire",
+    "tipe": "File BIN",
+    "jumlah": "-",
+    "status": "OK",
+    "keterangan": ""
+  },
+  {
+    "no": 26,
+    "nama": "SPYRO THE DRAGON",
+    "link": "https://www.mediafire.com/file/vo0b95gyobdavkt/Spyro_the_Dragon.bin/file",
+    "download": "https://download1072.mediafire.com/pbe3h0ky5yigP0OgwAfbtClo62_--MPvqSaTj2NsqvAEmZTY0yrJreKBXMpAzy6Nr0djbFseSsfjhIpehsN3zKh7QuZM9BEg6hYX7mNN8PAuC-m94rsU2Yrx4vMk5-gETt04j3taSG44WdtPTlWVTEZpZ8k3j8rnYvtxJuTqCUrW/vo0b95gyobdavkt/Spyro+the+Dragon.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -305,8 +328,9 @@ const GAME_PS1_DATA = [
   },
   {
     "no": 27,
-    "nama": "SARGES HEROE'S 2",
-    "link": "https://www.mediafire.com/file/iqotdjswd3s5zk1/Army_Men_-_Sarge%2527s_Heroes.bin/file",
+    "nama": "SYPHON FILTER",
+    "link": "https://www.mediafire.com/file/dux3r5ud0gj1a3i/Syphon_Filter.bin/file",
+    "download": "https://download1511.mediafire.com/al6wwchkudlgIGFrtcuoOJYYkbDOzCQUc0m4eWfi5DP7usNN3TgVCETV253y-vOPb4H7zwTzP5ykABXyae_sDAWMcA82-EASCbOoZeywI8SGgwvp1tUd9aKd5E50BJnFgvm3XLkSn31I12FT2s68z7QHwZc95_7VVZeSia0vM7PF/dux3r5ud0gj1a3i/Syphon+Filter.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -315,8 +339,9 @@ const GAME_PS1_DATA = [
   },
   {
     "no": 28,
-    "nama": "SPYRO THE DRAGON",
-    "link": "https://www.mediafire.com/file/vo0b95gyobdavkt/Spyro_the_Dragon.bin/file",
+    "nama": "FINAL FANTASY TACTICS",
+    "link": "https://www.mediafire.com/file/1vn3401rrw3c05f/Final_Fantasy_Tactics.bin/file",
+    "download": "https://download850.mediafire.com/s4pgnt2zskagW8e1eGX9Wz_AGDGJF3QjJzHb8dSD1sbQmgVVUakqRnDbuzMtBN7jc8ZbXKkzIdgeAtPvo85iRVlyaqs-nO96aDUBjRrGQ05mb_4Z3oxhJLRSr5aVcIS5BWnv6X8v4rulRQl7S8d9OGzOn8uZm_ctf2jBjCqDu6wa/1vn3401rrw3c05f/Final+Fantasy+Tactics.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -325,8 +350,9 @@ const GAME_PS1_DATA = [
   },
   {
     "no": 29,
-    "nama": "SYPHON FILTER",
-    "link": "https://www.mediafire.com/file/dux3r5ud0gj1a3i/Syphon_Filter.bin/file",
+    "nama": "SUIKODEN II",
+    "link": "https://www.mediafire.com/file/4oi4heo8yud7sd5/Suikoden_II.bin/file",
+    "download": "https://download1584.mediafire.com/x5e1c3x83ohggfrVMCID6Hmt3oR3rLWNKo1caLqqcALo1HwVlCIGGviDSAy9E6StkOOw_1JuLLrZmmwlJxGtWTEWsFk9OZ2Z8Thv3b1q1FiQg4NPsc3TG-0N4Ejk9jd75FYYChGZU1Jt1Uk2L6oJ7d_f0cASYi-DmcwAsCPxdqo3/4oi4heo8yud7sd5/Suikoden+II.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -335,26 +361,6 @@ const GAME_PS1_DATA = [
   },
   {
     "no": 30,
-    "nama": "FINAL FANTASY TACTICS",
-    "link": "https://www.mediafire.com/file/1vn3401rrw3c05f/Final_Fantasy_Tactics.bin/file",
-    "platform": "Mediafire",
-    "tipe": "File BIN",
-    "jumlah": "-",
-    "status": "OK",
-    "keterangan": ""
-  },
-  {
-    "no": 31,
-    "nama": "SUIKODEN II",
-    "link": "https://www.mediafire.com/file/4oi4heo8yud7sd5/Suikoden_II.bin/file",
-    "platform": "Mediafire",
-    "tipe": "File BIN",
-    "jumlah": "-",
-    "status": "OK",
-    "keterangan": ""
-  },
-  {
-    "no": 32,
     "nama": "PACMAN",
     "link": "https://drive.google.com/drive/folders/1Z6J-UKfx6JYlN6tlL-Rmscbdy_8LyxtP?usp=sharing",
     "platform": "Google Drive",
@@ -364,9 +370,32 @@ const GAME_PS1_DATA = [
     "keterangan": "23 Files"
   },
   {
-    "no": 33,
+    "no": 31,
     "nama": "Yugioh Forbidden Memories",
     "link": "https://www.mediafire.com/file/xhmkn054ibowyey/Yu-Gi-Oh_Forbidden_Memories.bin/file",
+    "download": "https://download2284.mediafire.com/63d7w22is7dgRe9O3R9vxcWvsqKXe_WyolS4T4KTTMxhzhjDnySu6pA498ePDScrI_l-WJiA-txQ6lYOnqLzeOiFtSG-sEpx9EtGVCRcsV9yoVbqaZzTsarzNxvdHl_AxwS12TrI0YbZsbMyTQ8nShgkr3k-F67IhcdJpio16avF/xhmkn054ibowyey/Yu-Gi-Oh+Forbidden+Memories.bin",
+    "platform": "Mediafire",
+    "tipe": "File BIN",
+    "jumlah": "-",
+    "status": "OK",
+    "keterangan": ""
+  },
+  {
+    "no": 32,
+    "nama": "Road Rash Jailbreak",
+    "link": "https://www.mediafire.com/file/bozabg9b2qykav0/Road_Rash_-_Jailbreak.bin/file",
+    "download": "https://download1585.mediafire.com/bz9x4s5oroxgqC-3_OwSireXRMfmD3D8XVgC9aBKVKVxuWXHs4BRAv_hyxniZ6Y7Jlqb85hN3GrSAG4kIMsLeljpPb06WgTVBiL23xmn81Mt1FHBvBWDOLaJxtYrqPSsoTAVMPLfnDEscj4oSf4kb8nqX9-UTycP0TymCQpbkFhx/bozabg9b2qykav0/Road+Rash+-+Jailbreak.bin",
+    "platform": "Mediafire",
+    "tipe": "File BIN",
+    "jumlah": "-",
+    "status": "OK",
+    "keterangan": ""
+  },
+  {
+    "no": 33,
+    "nama": "Worms Armageddon",
+    "link": "https://www.mediafire.com/file/ga2ume05yg1rm17/Worms_Armageddon.bin/file",
+    "download": "https://download1472.mediafire.com/xqspyseurdjglJvvA45Kr5oBupFnjOkO_Rn8cU7wmC1AgY73yN2abK32osaWGh-HsmiakULvXpOfXMiunm9CSvXymQ36FvNtC2YLwD7_oAweguTR5ZcgFbS2YDZmdARiNk2e_Cmh3r3Ddwx0vYsjlK5gFMklUgJNVVA4Y1I0d1k7/ga2ume05yg1rm17/Worms+Armageddon.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -375,36 +404,6 @@ const GAME_PS1_DATA = [
   },
   {
     "no": 34,
-    "nama": "Crash Bandicoot",
-    "link": "https://www.mediafire.com/file/0qs8sxt0uots935/Crash_Bandicoot.bin/file",
-    "platform": "Mediafire",
-    "tipe": "File BIN",
-    "jumlah": "-",
-    "status": "Duplikat",
-    "keterangan": ""
-  },
-  {
-    "no": 35,
-    "nama": "Road Rash Jailbreak",
-    "link": "https://www.mediafire.com/file/bozabg9b2qykav0/Road_Rash_-_Jailbreak.bin/file",
-    "platform": "Mediafire",
-    "tipe": "File BIN",
-    "jumlah": "-",
-    "status": "OK",
-    "keterangan": ""
-  },
-  {
-    "no": 36,
-    "nama": "Worms Armageddon",
-    "link": "https://www.mediafire.com/file/ga2ume05yg1rm17/Worms_Armageddon.bin/file",
-    "platform": "Mediafire",
-    "tipe": "File BIN",
-    "jumlah": "-",
-    "status": "OK",
-    "keterangan": ""
-  },
-  {
-    "no": 37,
     "nama": "Pink Panther Pinkadelic Pursuit",
     "link": "https://drive.google.com/drive/folders/1HQY722hlRDrp6e5tLuwqX40zekJv5Sps?usp=sharing",
     "platform": "Google Drive",
@@ -414,9 +413,10 @@ const GAME_PS1_DATA = [
     "keterangan": "23 Files"
   },
   {
-    "no": 38,
+    "no": 35,
     "nama": "Bomberman World",
     "link": "https://www.mediafire.com/file/xg5k0f4ihvjkexp/Bomberman_World.bin/file",
+    "download": "https://download1638.mediafire.com/qydhcx1pyuzgVh17MXNC8rm6vPNZSDJ8ZTz5LIDNnUKxVu6f5CgHCfJSkTLKIQPe5q6tcesEipHTI3r487exI0GdKeQnO4XwfKhMCLSlBkgUrCYk6YtIx3pCKWGp7Ys3i9hMumy4ahz2kUavkvPUHqvUm-UpkBoALFMgOaWU3SRO/xg5k0f4ihvjkexp/Bomberman+World.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -424,9 +424,10 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 39,
+    "no": 36,
     "nama": "Resident Evil 3 Nemesis",
     "link": "https://www.mediafire.com/file/mtik3vqaallx8nx/Resident_Evil_3_-_Nemesis_.bin/file",
+    "download": "https://download850.mediafire.com/888qgtvkvdsg-3-OAvb1OHWVXytAVgik5JIqKLAN-gwQ44ZZL3oeng6ls4vxBlsQJLqgBO-7Yahg-LbHzuNpSERY2LWvhQ9iAg_mVOja7b2epCoS2-FYcSFkMTJnaCQh2rGJcOX3YSGdYLG7KJJBqVrka2p3uIvo9o8SpsKM6XDf/mtik3vqaallx8nx/Resident+Evil+3+-+Nemesis+.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -434,7 +435,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 40,
+    "no": 37,
     "nama": "Inspector Gadget",
     "link": "https://drive.google.com/drive/folders/1fZ5YJjplAPH4zfsreIgKvnZ0EhCvNbpM?usp=sharing",
     "platform": "Google Drive",
@@ -444,19 +445,10 @@ const GAME_PS1_DATA = [
     "keterangan": "12 Files"
   },
   {
-    "no": 41,
-    "nama": "My Disney Kitchen",
-    "link": "https://www.mediafire.com/file/kc0sz888x28cizv/My_Disney_Kitchen.bin/file",
-    "platform": "Mediafire",
-    "tipe": "File BIN",
-    "jumlah": "-",
-    "status": "Duplikat",
-    "keterangan": ""
-  },
-  {
-    "no": 42,
+    "no": 38,
     "nama": "Monkey Magic",
     "link": "https://www.mediafire.com/file/2qphwziijdpvkww/Monkey_Magic.bin/file",
+    "download": "https://download1479.mediafire.com/suqbdzy28tugO4RPJFUG_likSbIsPCr6e9UTAE1O4DC88WMctebfPlLONl52FiBDibQjTcjIZOVX8tLHsMczrJEO9dK_Lf6ZM6Ip61CDIThx_DuEZv0zqtjd6A9vtY5GEykLJadrtFrq2LbDrIjZa6eT_QpJ2a_mkdJ0D0SCRzBq/2qphwziijdpvkww/Monkey+Magic.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -464,9 +456,10 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 43,
+    "no": 39,
     "nama": "Resident Evil",
     "link": "https://www.mediafire.com/file/rsy92xota4uehj5/Resident_Evil_%2528USA%2529.bin/file",
+    "download": "https://download1531.mediafire.com/k9tpd0modwtg7351amzEhVFdDekHaqjokmC9qHZSUoyvDK4AEd76yZ27_sL4oZJj60gKHTwcA-09jgr1pfrvmiZuS37WlTxeA3YjAkYSQ3AWD3yhP_TcZI2-TfiqjbHej5UknKNdp0JNrjtKAqJpIwORjhCEAQdRhU3Bg8JT3R1C/rsy92xota4uehj5/Resident+Evil+%28USA%29.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -474,9 +467,10 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 44,
+    "no": 40,
     "nama": "Tintin",
     "link": "https://www.mediafire.com/file/m36ot3befthv88g/Tintin_-_Destination_Adventure.bin/file",
+    "download": "https://download1346.mediafire.com/h69l9pxsttfgrjSNXaSJhwYk43ADAtvHGKaIvLdK3-5uczB4qDcTX__bFyj5GI5b-JbWV5UjPpPscrWVlkjVvb9xlTRf__UC_YrpkLzQUk5JxPgw26uf8VgKKLSOHizeqmtay3uu9LmHPesXO8CH3IOa1g9KI5cvi-PRgyOfBiSf/m36ot3befthv88g/Tintin+-+Destination+Adventure.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -484,7 +478,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 45,
+    "no": 41,
     "nama": "Dark Omen",
     "link": "https://drive.google.com/file/d/1wP6XWCeC8AaylzpqsdSRkZ7PCFOaacig/view?usp=sharing",
     "platform": "Google Drive",
@@ -494,9 +488,10 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 46,
+    "no": 42,
     "nama": "Lilo & Stitch",
     "link": "https://www.mediafire.com/file/spz6z3lnfpwcy4q/Disney%2527s_Lilo_%2526_Stitch.bin/file",
+    "download": "https://download938.mediafire.com/x57rzbwp1ucgPWEzkqnbCUAZj7ngWB84OCxSj7Mtc3WcntwRpNGnnxCbpdjpXBHLJRwnOrcAjP54-nuN1LXZh7E7x70op2JfQsyygKiqJCvelOcrZZf2v8ff_MfRVPz69du01N_PQzu6wxxy3IT_-OugEi7gJ9zTk7nCvA-TVvo9/spz6z3lnfpwcy4q/Disney%5C%27s+Lilo+%26+Stitch.bin",
     "platform": "Mediafire",
     "tipe": "File BIN",
     "jumlah": "-",
@@ -504,7 +499,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 47,
+    "no": 43,
     "nama": "Disney Pooh's Party Game",
     "link": "https://drive.google.com/drive/folders/1_JEPBhd_Wz-V1qrhDgGbxxIqn1y4UDHK?usp=sharing",
     "platform": "Google Drive",
@@ -514,7 +509,7 @@ const GAME_PS1_DATA = [
     "keterangan": "2 Files"
   },
   {
-    "no": 48,
+    "no": 44,
     "nama": "Dynasty Warriors",
     "link": "https://drive.google.com/file/d/1CnKKcDdd6Qmr8IgtolqUzF6TvsQRvLLP/view?usp=sharing",
     "platform": "Google Drive",
@@ -524,7 +519,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 49,
+    "no": 45,
     "nama": "3Xtreme",
     "link": "https://drive.google.com/drive/folders/1zZiHQj-Zm2vfM_X0A9SlFvGY2Sc3L_bR?usp=sharing",
     "platform": "Google Drive",
@@ -534,7 +529,7 @@ const GAME_PS1_DATA = [
     "keterangan": "2 Files"
   },
   {
-    "no": 50,
+    "no": 46,
     "nama": "Chocoboco Racing",
     "link": "https://drive.google.com/file/d/16u_f2L_oORHKpUl_iigdYjAWAfa4XZ4-/view?usp=sharing",
     "platform": "Google Drive",
@@ -544,7 +539,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 51,
+    "no": 47,
     "nama": "Tomba!",
     "link": "https://drive.google.com/file/d/16YIPK7XGidUPVH-ZGtrUrRmeRx46_8gY/view?usp=sharing",
     "platform": "Google Drive",
@@ -554,7 +549,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 52,
+    "no": 48,
     "nama": "Tomba!2",
     "link": "https://drive.google.com/drive/folders/1KU_1ZEs0aRepFGc4avelkYrOqCDefAxu?usp=sharing",
     "platform": "Google Drive",
@@ -564,7 +559,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 53,
+    "no": 49,
     "nama": "Hercs Adventures",
     "link": "https://drive.google.com/file/d/1ZiZNkiLWY_qwB-RS1SRYYgiDLDUA0EtS/view?usp=sharing",
     "platform": "Google Drive",
@@ -574,7 +569,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 54,
+    "no": 50,
     "nama": "Digimon Rumble",
     "link": "https://drive.google.com/file/d/1pggNuR5yg74zYScibj3RDPtjmTOtmtIj/view?usp=sharing",
     "platform": "Google Drive",
@@ -584,7 +579,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 55,
+    "no": 51,
     "nama": "Command & Conquer red alert",
     "link": "https://drive.google.com/drive/folders/13pT74wSJNSmIHXVTm8uoSmhMNSdTQAsO?usp=sharing",
     "platform": "Google Drive",
@@ -594,7 +589,7 @@ const GAME_PS1_DATA = [
     "keterangan": "2 Files"
   },
   {
-    "no": 56,
+    "no": 52,
     "nama": "Tenchu 2",
     "link": "https://drive.google.com/file/d/1Oy9RiltCupJtQY5FpPLb9KX5OOWifIev/view?usp=sharing",
     "platform": "Google Drive",
@@ -604,7 +599,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 57,
+    "no": 53,
     "nama": "Hot Wheels",
     "link": "https://drive.google.com/drive/folders/18fVlHMWbQ2QlGAWGSJWvo6hb8FM25DNJ?usp=sharing",
     "platform": "Google Drive",
@@ -614,7 +609,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 58,
+    "no": 54,
     "nama": "Crash Bandicoot 2",
     "link": "https://drive.google.com/file/d/1wVGF7F06rfTsTr9OYH0bl2MFOn2i7zbh/view?usp=sharing",
     "platform": "Google Drive",
@@ -624,7 +619,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 59,
+    "no": 55,
     "nama": "Ms Pacman",
     "link": "https://drive.google.com/drive/folders/1GvBlPYW9EVLNAt-puqmKsilHDgoo8bta?usp=sharing",
     "platform": "Google Drive",
@@ -634,7 +629,7 @@ const GAME_PS1_DATA = [
     "keterangan": "8 Files"
   },
   {
-    "no": 60,
+    "no": 56,
     "nama": "Twisted Metal 4",
     "link": "https://drive.google.com/drive/folders/1OxhLNg0jVoelK8ezzOqv0WnyLyQWiopH?usp=sharing",
     "platform": "Google Drive",
@@ -644,7 +639,7 @@ const GAME_PS1_DATA = [
     "keterangan": "24 Files"
   },
   {
-    "no": 61,
+    "no": 57,
     "nama": "Big Ol Bass 2",
     "link": "https://drive.google.com/file/d/1h6y9yrQ5kKSzWI2xBccWVw989fvo7PNw/view?usp=sharing",
     "platform": "Google Drive",
@@ -654,7 +649,7 @@ const GAME_PS1_DATA = [
     "keterangan": ""
   },
   {
-    "no": 62,
+    "no": 58,
     "nama": "Spiderman",
     "link": "https://drive.google.com/file/d/1cTg7yS3BBt76xZdA2xQ-k5rpF7AfVSz3/view?usp=sharing",
     "platform": "Google Drive",
@@ -1420,7 +1415,7 @@ export default function Dashboard() {
 
 ${bold('Download & Install ePSXe')}
 Informasi: ini adalah emulator, sebuah aplikasi di Android yang berfungsi menjalankan game-game PS 1
-Link: https://www.mediafire.com/file/y2ze58to38d6va8/ePSXe.apk/file 
+Link: ${EPSXE_DOWNLOAD_LINK}
 
 ${bold('Download Game PS 1')}
 Informasi: ini adalah game PS1, setelah selesai proses download, langsung buka aplikasi ePSXe yang sudah di instal sebelumnya dan buka game nya dari aplikasi tersebut
@@ -1436,7 +1431,7 @@ Jumlah File: -
       selectedGamesList.forEach(g => {
         const jumlah = getJumlahFileDisplay(g);
         text += `Judul: ${g.nama}
-Link: ${g.link}
+Link: ${g.download || g.link}
 Jumlah File: ${jumlah}
 `;
         if (isMultiFile(g)) {
@@ -2293,6 +2288,7 @@ Size: ${g.ukuran}
                     <th className="py-3 px-2 text-[10px] font-semibold text-slate-400 uppercase bg-[#111827] text-center w-12">Pilih</th>
                     <th className="py-3 px-3 text-[10px] font-semibold text-slate-400 uppercase bg-[#111827]">Nama Game</th>
                     <th className="py-3 px-3 text-[10px] font-semibold text-slate-400 uppercase bg-[#111827] text-center">Link</th>
+                    <th className="py-3 px-3 text-[10px] font-semibold text-slate-400 uppercase bg-[#111827] text-center">Download</th>
                     <th className="py-3 px-3 text-[10px] font-semibold text-slate-400 uppercase bg-[#111827] text-center">Platform</th>
                   </tr>
                 </thead>
@@ -2315,6 +2311,15 @@ Size: ${g.ukuran}
                           <a href={g.link} target="_blank" rel="noopener noreferrer" className="inline-flex p-1.5 rounded-lg bg-slate-800/50 hover:bg-indigo-500/20 border border-slate-700/50 hover:border-indigo-500/30 text-slate-400 hover:text-indigo-400 transition-colors" title="Buka Link">
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                           </a>
+                        </td>
+                        <td className="px-3 py-3 text-center">
+                          {g.download ? (
+                            <a href={g.download} target="_blank" rel="noopener noreferrer" className="inline-flex p-1.5 rounded-lg bg-slate-800/50 hover:bg-emerald-500/20 border border-slate-700/50 hover:border-emerald-500/30 text-slate-400 hover:text-emerald-400 transition-colors" title="Download langsung">
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" /></svg>
+                            </a>
+                          ) : (
+                            <span className="text-[11px] text-slate-600">-</span>
+                          )}
                         </td>
                         <td className="px-3 py-3 text-center">
                           <span className={`inline-flex px-2 py-0.5 rounded text-[9px] font-bold uppercase border ${g.platform === 'Mediafire' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'}`}>{g.platform}</span>
