@@ -2200,7 +2200,7 @@ Size: ${g.ukuran}
                 <div className="border border-slate-800/60 rounded-lg p-2.5 bg-[#111827]">
                   <p className={`${boardFormat==='email' ? 'font-bold' : ''} text-orange-300 mb-0.5 text-[11px]`}>{boardFormat==='whatsapp' ? '*Download & Install ePSXe*' : 'Download & Install ePSXe'}</p>
                   <p className="text-slate-500 text-[9px] mb-1.5">Informasi: ini adalah emulator, sebuah aplikasi di Android yang berfungsi menjalankan game-game PS 1</p>
-                  <p className="text-slate-300 text-[10px]">Link: <a href="https://www.mediafire.com/file/y2ze58to38d6va8/ePSXe.apk/file" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline break-all text-[10px]">https://www.mediafire.com/file/y2ze58to38d6va8/ePSXe.apk/file</a></p>
+                  <p className="text-slate-300 text-[10px]">Link: <a href={EPSXE_DOWNLOAD_LINK} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline break-all text-[10px]">{EPSXE_DOWNLOAD_LINK}</a></p>
                 </div>
 
                 <div className="border border-slate-800/60 rounded-lg p-2.5 bg-[#111827]">
@@ -2220,7 +2220,7 @@ Size: ${g.ukuran}
                         return (
                           <div key={g.no} className="bg-[#0B0F19] border border-slate-800/40 rounded-md p-2">
                             <p className="text-slate-200 font-semibold text-[10px]">Judul: <span className="text-white font-bold">{g.nama}</span></p>
-                            <p className="text-slate-400 mt-0.5 break-all text-[9px]">Link: <a href={g.link} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline">{g.link}</a></p>
+                            <p className="text-slate-400 mt-0.5 break-all text-[9px]">Link: <a href={g.download || g.link} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline">{g.download || g.link}</a></p>
                             <p className="text-slate-400 mt-0.5 text-[9px]">Jumlah File: <span className="text-slate-200 font-medium">{jumlah}</span></p>
                             {multi && (
                               <p className="mt-1 text-[8px] text-amber-300/80 bg-amber-500/10 border border-amber-500/20 rounded px-1.5 py-0.5">Download 1 per 1 file game ini, hasil download nya disarankan ditempatkan dalam 1 folder agar terlihat rapi.</p>
