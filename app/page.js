@@ -657,6 +657,16 @@ const GAME_PS1_DATA = [
     "jumlah": "-",
     "status": "OK",
     "keterangan": ""
+  },
+  {
+    "no": 59,
+    "nama": "Spyro 3",
+    "link": "https://drive.google.com/file/d/1HeamgmN4vB-wV1sIEjCVf5rSf1myT753/view?usp=sharing",
+    "platform": "Google Drive",
+    "tipe": "File BIN",
+    "jumlah": "-",
+    "status": "OK",
+    "keterangan": ""
   }
 ];
 
