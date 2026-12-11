@@ -2149,8 +2149,8 @@ Size: ${g.ukuran}
   // 5c. KODE AKTIVASI OURVID
   if (view === 'ourvid_codes') {
     return (
-      <div className="flex flex-col min-h-[100dvh] bg-[#0B0F19] text-slate-300 font-sans selection:bg-amber-500/30">
-        <header className="shrink-0 py-5 sm:py-7 px-4 bg-[#0B0F19] border-b-2 border-[#05070B] flex flex-col items-center justify-center relative z-30 shadow-md">
+      <div className="flex flex-col min-h-screen font-sans" style={{ background: '#0d1117' }}>
+        <header className="py-5 sm:py-7 px-4 flex flex-col items-center justify-center relative" style={{ borderBottom: '1px solid #21262d' }}>
           <button onClick={() => setView('shopee')} aria-label="Kembali" className="absolute left-4 top-6 sm:left-12 sm:top-1/2 sm:-translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-800/50 hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition-colors border border-slate-700/50">
             <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
           </button>

@@ -2,6 +2,8 @@
 
 // Kelola kode aktivasi aplikasi OurVid.
 // Data lewat server Hub (/api/hub-db) seperti menu lain, jadi hanya bisa dibuka setelah PIN benar.
+// Catatan: Hub memakai Tailwind 2 dari CDN (tanpa warna amber/slate, nilai [..], dsb),
+// jadi tampilan menu ini memakai CSS sendiri (kelas berawalan "ov-") di bawah.
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
@@ -29,24 +31,12 @@ const durasiLabel = (days) => {
   return `${days} hari`;
 };
 
-// Tombol pilihan: gelap seperti menu lain, yang dipilih kuning + centang + sedikit membesar
-const pilihanCls = (aktif) =>
-  `relative px-3 py-3 rounded-xl border text-sm font-semibold transition-all duration-150 active:scale-95 ${aktif
-    ? 'bg-amber-400 text-[#3F4126] border-amber-300 ring-2 ring-amber-400/40 shadow-lg shadow-amber-500/20 scale-[1.02]'
-    : 'bg-[#0B0F19] text-slate-300 border-slate-700 hover:border-slate-500 hover:bg-slate-900'}`;
-
-const Centang = () => (
-  <svg className="absolute top-1.5 right-1.5 w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-);
-
 function status(c) {
-  if (c.revoked) return { text: 'Dicabut', cls: 'bg-red-500/15 text-red-300 border-red-500/30' };
-  if (c.expires_at && new Date(c.expires_at) <= new Date())
-    return { text: `Habis ${fmtTanggal(c.expires_at)}`, cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' };
-  if (!c.activated_at)
-    return { text: `Belum dipakai${c.expires_at ? ` • s/d ${fmtTanggal(c.expires_at)}` : ''}`, cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' };
-  if (!c.expires_at) return { text: 'Aktif • seumur hidup', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
-  return { text: `Aktif s/d ${fmtTanggal(c.expires_at)}`, cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
+  if (c.revoked) return { text: 'Dicabut', tone: 'red' };
+  if (c.expires_at && new Date(c.expires_at) <= new Date()) return { text: `Habis ${fmtTanggal(c.expires_at)}`, tone: 'amber' };
+  if (!c.activated_at) return { text: `Belum dipakai${c.expires_at ? ` • s/d ${fmtTanggal(c.expires_at)}` : ''}`, tone: 'gray' };
+  if (!c.expires_at) return { text: 'Aktif • seumur hidup', tone: 'green' };
+  return { text: `Aktif s/d ${fmtTanggal(c.expires_at)}`, tone: 'green' };
 }
 
 function pesanWA(c) {
@@ -54,13 +44,90 @@ function pesanWA(c) {
     'Halo! Terima kasih sudah membeli OurVid 🙏',
     '',
     `Kode aktivasi: ${c.code}`,
-    c.expires_at ? `Masa aktif: ${durasiLabel(c.duration_days)} (sampai ${fmtTanggal(c.expires_at)})` : `Masa aktif: ${durasiLabel(c.duration_days)}`,
+    c.expires_at
+      ? `Masa aktif: ${durasiLabel(c.duration_days)} (sampai ${fmtTanggal(c.expires_at)})`
+      : `Masa aktif: ${durasiLabel(c.duration_days)}`,
     `Bisa dipakai di ${c.max_devices} HP.`,
     '',
-    'Cara pakai: buka OurVid, masukkan kode di layar "Aktivasi OurVid", lalu tekan Aktifkan.',
+    'Cara pakai: buka OurVid, tap Download (atau ikon bintang), masukkan kode, lalu tekan Aktifkan.',
     'Jangan bagikan kode ini ke orang lain ya.',
   ].join('\n');
 }
+
+const Centang = ({ className = 'ov-check' }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12l5 5 9-10" />
+  </svg>
+);
+
+const CSS = `
+.ov-wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px;color:#c9d1d9}
+.ov-card{background:#161b22;border:1px solid #30363d;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:18px}
+.ov-h3{margin:0;font-size:18px;font-weight:700;color:#f0f6fc}
+.ov-field{display:flex;flex-direction:column;gap:8px}
+.ov-label{font-size:14px;color:#8b949e}
+.ov-hint{font-size:12px;color:#6e7681}
+.ov-input{width:100%;box-sizing:border-box;padding:12px 16px;border-radius:12px;border:1px solid #30363d;background:#0d1117;color:#c9d1d9;font-size:15px;outline:none}
+.ov-input::placeholder{color:#484f58}
+.ov-input:focus{border-color:#F7D876 !important;box-shadow:0 0 0 3px rgba(247,216,118,.15)}
+.ov-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ov-opt{position:relative;padding:13px 8px;border-radius:12px;border:1px solid #30363d;background:#0d1117;color:#c9d1d9;font-size:15px;font-weight:600;cursor:pointer;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.ov-opt:hover{border-color:#6e7681}
+.ov-opt:active{transform:scale(.95)}
+.ov-opt.on{background:#F7D876;border-color:#F7D876;color:#3F4126;box-shadow:0 0 0 3px rgba(247,216,118,.25),0 6px 18px rgba(247,216,118,.18)}
+.ov-check{position:absolute;top:6px;right:7px;width:14px;height:14px}
+.ov-btn{border:none;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .12s,background .15s,opacity .15s;-webkit-tap-highlight-color:transparent;width:100%}
+.ov-btn:active{transform:scale(.98)}
+.ov-btn:disabled{opacity:.6;cursor:default}
+.ov-primary{background:#F7D876;color:#3F4126}
+.ov-primary:hover{background:#fbe39a}
+.ov-outline{background:transparent;color:#F7D876;border:1px solid rgba(247,216,118,.6);font-weight:600}
+.ov-outline:hover{background:rgba(247,216,118,.08)}
+.ov-ghost{background:transparent;color:#8b949e;font-weight:500;font-size:14px;padding:10px}
+.ov-ghost:hover{color:#f0f6fc}
+.ov-error{padding:12px 16px;border-radius:12px;background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.4);color:#ff7b72;font-size:14px}
+.ov-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.ov-summary{font-size:14px;color:#8b949e}
+.ov-summary b{color:#3fb950;font-weight:600}
+.ov-tools{display:flex;gap:8px}
+.ov-search{padding:9px 12px;border-radius:10px;border:1px solid #30363d;background:#161b22;color:#c9d1d9;font-size:14px;outline:none;min-width:0}
+.ov-sm{padding:7px 12px;border-radius:9px;border:1px solid #30363d;background:#21262d;color:#c9d1d9;font-size:13px;cursor:pointer;transition:background .15s,transform .12s}
+.ov-sm:hover{background:#30363d}
+.ov-sm:active{transform:scale(.96)}
+.ov-sm.warn{color:#F7D876}
+.ov-sm.danger{color:#ff7b72}
+.ov-sm.danger:hover{background:rgba(248,81,73,.15)}
+.ov-item{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ov-item-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ov-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:2px;font-weight:700}
+.ov-item-code{font-size:17px;color:#f0f6fc}
+.ov-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:#8b949e}
+.ov-meta span b{color:#f0f6fc;font-weight:500}
+.ov-hp{font-size:14px;color:#8b949e}
+.ov-hp ul{margin:4px 0 0 18px;padding:0;list-style:disc}
+.ov-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ov-badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}
+.ov-badge.green{background:rgba(63,185,80,.12);color:#56d364;border-color:rgba(63,185,80,.35)}
+.ov-badge.amber{background:rgba(247,216,118,.12);color:#F7D876;border-color:rgba(247,216,118,.35)}
+.ov-badge.red{background:rgba(248,81,73,.12);color:#ff7b72;border-color:rgba(248,81,73,.35)}
+.ov-badge.gray{background:rgba(139,148,158,.12);color:#c9d1d9;border-color:rgba(139,148,158,.35)}
+.ov-empty{font-size:14px;color:#6e7681;text-align:center;padding:24px 0}
+.ov-backdrop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(1,4,9,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:ovFade .15s ease-out}
+.ov-modal{width:100%;max-width:420px;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:ovPop .18s ease-out}
+.ov-ok{width:56px;height:56px;border-radius:50%;background:#F7D876;color:#3F4126;display:flex;align-items:center;justify-content:center}
+.ov-ok svg{width:28px;height:28px}
+.ov-modal-title{margin:0;font-size:20px;font-weight:700;color:#f0f6fc}
+.ov-modal-sub{margin:4px 0 0;font-size:14px;color:#8b949e}
+.ov-codebox{width:100%;box-sizing:border-box;padding:16px 10px;border-radius:16px;background:#0d1117;border:1px solid rgba(247,216,118,.45);color:#F7D876;font-size:24px;word-break:break-all;user-select:all}
+.ov-stats{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ov-stat{padding:10px;border-radius:12px;background:#0d1117;border:1px solid #30363d}
+.ov-stat small{display:block;font-size:12px;color:#6e7681}
+.ov-stat strong{display:block;font-size:15px;color:#f0f6fc;margin-top:2px}
+.ov-modal-btns{width:100%;display:flex;flex-direction:column;gap:8px}
+@keyframes ovFade{from{opacity:0}to{opacity:1}}
+@keyframes ovPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@media (max-width:520px){.ov-card{padding:18px}.ov-codebox{font-size:20px}.ov-tools{width:100%}.ov-search{flex:1}}
+`;
 
 export default function OurVidCodes() {
   const [codes, setCodes] = useState([]);
@@ -88,6 +155,14 @@ export default function OurVidCodes() {
   }
 
   useEffect(() => { load(); }, []);
+
+  // Tutup popup dengan tombol Esc
+  useEffect(() => {
+    if (!baru) return;
+    const onKey = (e) => { if (e.key === 'Escape') setBaru(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [baru]);
 
   async function buatKode(ev) {
     ev.preventDefault();
@@ -144,52 +219,50 @@ export default function OurVidCodes() {
   const tampil = useMemo(() => {
     const q = cari.trim().toLowerCase();
     if (!q) return codes;
-    return codes.filter((c) =>
-      [c.code, c.buyer, c.note].some((v) => (v || '').toLowerCase().includes(q)));
+    return codes.filter((c) => [c.code, c.buyer, c.note].some((v) => (v || '').toLowerCase().includes(q)));
   }, [codes, cari]);
 
   const ringkas = useMemo(() => ({
     total: codes.length,
-    aktif: codes.filter((c) => status(c).text.startsWith('Aktif')).length,
+    aktif: codes.filter((c) => status(c).tone === 'green').length,
     belum: codes.filter((c) => !c.activated_at && !c.revoked).length,
   }), [codes]);
 
   return (
-    <div className="w-full max-w-3xl mx-auto flex flex-col gap-6">
-      {error && (
-        <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm">{error}</div>
-      )}
+    <div className="ov-wrap">
+      <style>{CSS}</style>
+
+      {error && <div className="ov-error">{error}</div>}
 
       {/* BUAT KODE */}
-      <form onSubmit={buatKode} className="p-5 sm:p-6 rounded-2xl bg-[#111827] border border-slate-700/60 flex flex-col gap-4">
-        <h3 className="text-lg font-semibold text-slate-100">Buat kode baru</h3>
+      <form onSubmit={buatKode} className="ov-card">
+        <h3 className="ov-h3">Buat kode baru</h3>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm text-slate-400">Nama / kontak pembeli</span>
-          <input value={buyer} onChange={(e) => setBuyer(e.target.value)} placeholder="mis. Budi • 0812xxxx"
-            className="px-4 py-3 rounded-xl bg-[#0B0F19] border border-slate-700 text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-400" />
+        <label className="ov-field">
+          <span className="ov-label">Nama / kontak pembeli</span>
+          <input className="ov-input" value={buyer} onChange={(e) => setBuyer(e.target.value)} placeholder="mis. Budi • 0812xxxx" />
         </label>
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm text-slate-400">Masa aktif</span>
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Masa aktif">
+        <div className="ov-field">
+          <span className="ov-label">Masa aktif</span>
+          <div className="ov-grid3" role="radiogroup" aria-label="Masa aktif">
             {DURASI.map((d) => (
               <button type="button" key={d.label} role="radio" aria-checked={durasi === d.days}
-                onClick={() => setDurasi(d.days)} className={pilihanCls(durasi === d.days)}>
+                onClick={() => setDurasi(d.days)} className={`ov-opt${durasi === d.days ? ' on' : ''}`}>
                 {d.label}
                 {durasi === d.days && <Centang />}
               </button>
             ))}
           </div>
-          <span className="text-xs text-slate-500">Dihitung sejak kode dibuat (sekarang), memakai jam server.</span>
+          <span className="ov-hint">Dihitung sejak kode dibuat (sekarang), memakai jam server.</span>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm text-slate-400">Maks. HP</span>
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Maksimal HP">
+        <div className="ov-field">
+          <span className="ov-label">Maks. HP</span>
+          <div className="ov-grid3" role="radiogroup" aria-label="Maksimal HP">
             {JUMLAH_HP.map((n) => (
               <button type="button" key={n} role="radio" aria-checked={maxHp === n}
-                onClick={() => setMaxHp(n)} className={pilihanCls(maxHp === n)}>
+                onClick={() => setMaxHp(n)} className={`ov-opt${maxHp === n ? ' on' : ''}`}>
                 {n} HP
                 {maxHp === n && <Centang />}
               </button>
@@ -197,128 +270,103 @@ export default function OurVidCodes() {
           </div>
         </div>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm text-slate-400">Catatan (opsional)</span>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="mis. bayar via QRIS"
-            className="px-4 py-3 rounded-xl bg-[#0B0F19] border border-slate-700 text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-400" />
+        <label className="ov-field">
+          <span className="ov-label">Catatan (opsional)</span>
+          <input className="ov-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="mis. bayar via QRIS" />
         </label>
 
-        <button type="submit" disabled={saving}
-          className="py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] disabled:opacity-60 text-[#3F4126] font-bold text-base transition-all">
+        <button type="submit" disabled={saving} className="ov-btn ov-primary">
           {saving ? 'Membuat kode…' : 'Buat kode'}
         </button>
-
       </form>
 
-      {/* BOARD KODE BARU */}
-      {baru && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-          onClick={() => setBaru(null)} role="dialog" aria-modal="true" aria-label="Kode baru">
-          <div onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700 shadow-2xl p-6 flex flex-col items-center gap-4 text-center">
-            <div className="w-14 h-14 rounded-full bg-amber-400 flex items-center justify-center text-[#3F4126]">
-              <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-slate-100">Kode berhasil dibuat</h3>
-              {baru.buyer && <p className="text-sm text-slate-400 mt-1">untuk {baru.buyer}</p>}
-            </div>
-            <div className="w-full py-4 px-3 rounded-2xl bg-[#0B0F19] border border-amber-400/40">
-              <span className="font-mono text-2xl sm:text-3xl font-bold tracking-wider text-amber-300 select-all break-all">{baru.code}</span>
-            </div>
-            <div className="w-full grid grid-cols-2 gap-2 text-sm">
-              <div className="rounded-xl bg-[#0B0F19] border border-slate-700 py-2.5">
-                <div className="text-slate-500 text-xs">Paket</div>
-                <div className="text-slate-100 font-semibold">{durasiLabel(baru.duration_days)}</div>
-              </div>
-              <div className="rounded-xl bg-[#0B0F19] border border-slate-700 py-2.5">
-                <div className="text-slate-500 text-xs">Maks. HP</div>
-                <div className="text-slate-100 font-semibold">{baru.max_devices} HP</div>
-              </div>
-            </div>
-            {baru.expires_at && (
-              <p className="text-xs text-slate-400">Berlaku sampai {fmtTanggal(baru.expires_at)}</p>
-            )}
-            <div className="w-full flex flex-col gap-2">
-              <button type="button" onClick={() => salin(baru.code, 'baru-kode')}
-                className="py-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-[#3F4126] font-bold transition-all">
-                {copied === 'baru-kode' ? 'Tersalin ✓' : 'Salin kode'}
-              </button>
-              <button type="button" onClick={() => salin(pesanWA(baru), 'baru-wa')}
-                className="py-3 rounded-xl border border-amber-400/60 text-amber-300 font-semibold hover:bg-amber-400/10 active:scale-[0.98] transition-all">
-                {copied === 'baru-wa' ? 'Tersalin ✓' : 'Salin pesan untuk WA'}
-              </button>
-              <button type="button" onClick={() => setBaru(null)}
-                className="py-2.5 rounded-xl text-slate-400 hover:text-slate-200 text-sm">
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* DAFTAR KODE */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-          <div className="text-sm text-slate-400">
-            {ringkas.total} kode • <span className="text-emerald-300">{ringkas.aktif} aktif</span> • {ringkas.belum} belum dipakai
+      <div className="ov-field" style={{ gap: 12 }}>
+        <div className="ov-bar">
+          <div className="ov-summary">
+            {ringkas.total} kode • <b>{ringkas.aktif} aktif</b> • {ringkas.belum} belum dipakai
           </div>
-          <div className="flex gap-2">
-            <input value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari kode / pembeli"
-              className="px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-400" />
-            <button onClick={load} className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm text-slate-300">Muat ulang</button>
+          <div className="ov-tools">
+            <input className="ov-search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari kode / pembeli" />
+            <button type="button" onClick={load} className="ov-sm">Muat ulang</button>
           </div>
         </div>
 
-        {loading && <div className="text-sm text-slate-500 py-6 text-center">Memuat kode…</div>}
-        {!loading && tampil.length === 0 && (
-          <div className="text-sm text-slate-500 py-6 text-center">Belum ada kode.</div>
-        )}
+        {loading && <div className="ov-empty">Memuat kode…</div>}
+        {!loading && tampil.length === 0 && <div className="ov-empty">Belum ada kode.</div>}
 
         {tampil.map((c) => {
           const st = status(c);
           const hp = c.ourvid_activations || [];
           return (
-            <div key={c.id} className="p-4 rounded-2xl bg-[#111827] border border-slate-700/60 flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-2 justify-between">
-                <span className="font-mono text-lg font-bold tracking-wider text-slate-100">{c.code}</span>
-                <span className={`px-2.5 py-1 rounded-full border text-xs font-medium ${st.cls}`}>{st.text}</span>
+            <div key={c.id} className="ov-item">
+              <div className="ov-item-top">
+                <span className="ov-mono ov-item-code">{c.code}</span>
+                <span className={`ov-badge ${st.tone}`}>{st.text}</span>
               </div>
-              <div className="text-sm text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
-                <span>Pembeli: <span className="text-slate-200">{c.buyer || '-'}</span></span>
-                <span>Paket: {durasiLabel(c.duration_days)}</span>
+              <div className="ov-meta">
+                <span>Pembeli: <b>{c.buyer || '-'}</b></span>
+                <span>Paket: <b>{durasiLabel(c.duration_days)}</b></span>
                 <span>Dibuat: {fmtTanggal(c.created_at)}</span>
                 {c.note && <span>Catatan: {c.note}</span>}
               </div>
-              <div className="text-sm text-slate-400">
-                HP terdaftar: <span className="text-slate-200">{hp.length}/{c.max_devices}</span>
+              <div className="ov-hp">
+                HP terdaftar: <b style={{ color: '#f0f6fc' }}>{hp.length}/{c.max_devices}</b>
                 {hp.length > 0 && (
-                  <ul className="mt-1 ml-4 list-disc text-slate-400">
+                  <ul>
                     {hp.map((h) => (
                       <li key={h.id}>{h.device_name || 'HP tanpa nama'} • terakhir cek {fmtTanggal(h.last_seen)}</li>
                     ))}
                   </ul>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button onClick={() => salin(c.code, `k${c.id}`)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">
+              <div className="ov-actions">
+                <button type="button" onClick={() => salin(c.code, `k${c.id}`)} className="ov-sm">
                   {copied === `k${c.id}` ? 'Tersalin ✓' : 'Salin kode'}
                 </button>
-                <button onClick={() => salin(pesanWA(c), `w${c.id}`)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">
+                <button type="button" onClick={() => salin(pesanWA(c), `w${c.id}`)} className="ov-sm">
                   {copied === `w${c.id}` ? 'Tersalin ✓' : 'Salin pesan WA'}
                 </button>
                 {hp.length > 0 && (
-                  <button onClick={() => resetHp(c)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Reset HP</button>
+                  <button type="button" onClick={() => resetHp(c)} className="ov-sm">Reset HP</button>
                 )}
-                <button onClick={() => toggleCabut(c)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300">
+                <button type="button" onClick={() => toggleCabut(c)} className="ov-sm warn">
                   {c.revoked ? 'Aktifkan lagi' : 'Cabut kode'}
                 </button>
-                <button onClick={() => hapus(c)} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-red-900/60 text-xs text-red-300">Hapus</button>
+                <button type="button" onClick={() => hapus(c)} className="ov-sm danger">Hapus</button>
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* BOARD KODE BARU */}
+      {baru && (
+        <div className="ov-backdrop" onClick={() => setBaru(null)} role="dialog" aria-modal="true" aria-label="Kode baru">
+          <div className="ov-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ov-ok"><Centang className="" /></div>
+            <div>
+              <h3 className="ov-modal-title">Kode berhasil dibuat</h3>
+              {baru.buyer && <p className="ov-modal-sub">untuk {baru.buyer}</p>}
+            </div>
+            <div className="ov-codebox ov-mono">{baru.code}</div>
+            <div className="ov-stats">
+              <div className="ov-stat"><small>Paket</small><strong>{durasiLabel(baru.duration_days)}</strong></div>
+              <div className="ov-stat"><small>Maks. HP</small><strong>{baru.max_devices} HP</strong></div>
+            </div>
+            {baru.expires_at && <p className="ov-hint" style={{ margin: 0 }}>Berlaku sampai {fmtTanggal(baru.expires_at)}</p>}
+            <div className="ov-modal-btns">
+              <button type="button" onClick={() => salin(baru.code, 'baru-kode')} className="ov-btn ov-primary">
+                {copied === 'baru-kode' ? 'Tersalin ✓' : 'Salin kode'}
+              </button>
+              <button type="button" onClick={() => salin(pesanWA(baru), 'baru-wa')} className="ov-btn ov-outline">
+                {copied === 'baru-wa' ? 'Tersalin ✓' : 'Salin pesan untuk WA'}
+              </button>
+              <button type="button" onClick={() => setBaru(null)} className="ov-btn ov-ghost">Tutup</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
