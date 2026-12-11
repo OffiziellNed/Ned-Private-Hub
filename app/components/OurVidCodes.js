@@ -13,10 +13,11 @@ const supabase = typeof window !== 'undefined'
 
 const DURASI = [
   { label: '30 hari', days: 30 },
-  { label: '90 hari', days: 90 },
-  { label: '1 tahun', days: 365 },
-  { label: 'Seumur hidup', days: null },
+  { label: '3 bulan', days: 90 },
+  { label: '6 bulan', days: 180 },
 ];
+
+const JUMLAH_HP = [1, 2, 3];
 
 const fmtTanggal = (iso) =>
   iso ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
@@ -24,14 +25,26 @@ const fmtTanggal = (iso) =>
 const durasiLabel = (days) => {
   if (days == null) return 'seumur hidup';
   if (days === 365) return '1 tahun';
+  if (days >= 60 && days % 30 === 0) return `${days / 30} bulan`;
   return `${days} hari`;
 };
 
+// Tombol pilihan: gelap seperti menu lain, yang dipilih kuning + centang + sedikit membesar
+const pilihanCls = (aktif) =>
+  `relative px-3 py-3 rounded-xl border text-sm font-semibold transition-all duration-150 active:scale-95 ${aktif
+    ? 'bg-amber-400 text-[#3F4126] border-amber-300 ring-2 ring-amber-400/40 shadow-lg shadow-amber-500/20 scale-[1.02]'
+    : 'bg-[#0B0F19] text-slate-300 border-slate-700 hover:border-slate-500 hover:bg-slate-900'}`;
+
+const Centang = () => (
+  <svg className="absolute top-1.5 right-1.5 w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+);
+
 function status(c) {
   if (c.revoked) return { text: 'Dicabut', cls: 'bg-red-500/15 text-red-300 border-red-500/30' };
-  if (!c.activated_at) return { text: 'Belum dipakai', cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' };
   if (c.expires_at && new Date(c.expires_at) <= new Date())
     return { text: `Habis ${fmtTanggal(c.expires_at)}`, cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' };
+  if (!c.activated_at)
+    return { text: `Belum dipakai${c.expires_at ? ` • s/d ${fmtTanggal(c.expires_at)}` : ''}`, cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' };
   if (!c.expires_at) return { text: 'Aktif • seumur hidup', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
   return { text: `Aktif s/d ${fmtTanggal(c.expires_at)}`, cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
 }
@@ -41,7 +54,7 @@ function pesanWA(c) {
     'Halo! Terima kasih sudah membeli OurVid 🙏',
     '',
     `Kode aktivasi: ${c.code}`,
-    `Masa aktif: ${durasiLabel(c.duration_days)}${c.duration_days ? ' (dihitung sejak kode pertama dipakai)' : ''}`,
+    c.expires_at ? `Masa aktif: ${durasiLabel(c.duration_days)} (sampai ${fmtTanggal(c.expires_at)})` : `Masa aktif: ${durasiLabel(c.duration_days)}`,
     `Bisa dipakai di ${c.max_devices} HP.`,
     '',
     'Cara pakai: buka OurVid, masukkan kode di layar "Aktivasi OurVid", lalu tekan Aktifkan.',
@@ -159,58 +172,90 @@ export default function OurVidCodes() {
 
         <div className="flex flex-col gap-1.5">
           <span className="text-sm text-slate-400">Masa aktif</span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Masa aktif">
             {DURASI.map((d) => (
-              <button type="button" key={d.label} onClick={() => setDurasi(d.days)}
-                className={`px-3 py-3 rounded-xl border text-sm font-medium transition-colors ${durasi === d.days
-                  ? 'bg-amber-400 text-[#3F4126] border-amber-400'
-                  : 'bg-[#0B0F19] text-slate-300 border-slate-700 hover:border-slate-500'}`}>
+              <button type="button" key={d.label} role="radio" aria-checked={durasi === d.days}
+                onClick={() => setDurasi(d.days)} className={pilihanCls(durasi === d.days)}>
                 {d.label}
+                {durasi === d.days && <Centang />}
               </button>
             ))}
           </div>
-          <span className="text-xs text-slate-500">Dihitung sejak kode pertama kali dipakai pembeli.</span>
+          <span className="text-xs text-slate-500">Dihitung sejak kode dibuat (sekarang), memakai jam server.</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm text-slate-400">Maks. HP</span>
-            <select value={maxHp} onChange={(e) => setMaxHp(Number(e.target.value))}
-              className="px-4 py-3 rounded-xl bg-[#0B0F19] border border-slate-700 text-slate-100 focus:outline-none focus:border-amber-400">
-              <option value={1}>1 HP</option>
-              <option value={2}>2 HP</option>
-              <option value={3}>3 HP</option>
-            </select>
-          </label>
-          <label className="flex flex-col gap-1.5 sm:col-span-2">
-            <span className="text-sm text-slate-400">Catatan (opsional)</span>
-            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="mis. bayar via QRIS"
-              className="px-4 py-3 rounded-xl bg-[#0B0F19] border border-slate-700 text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-400" />
-          </label>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm text-slate-400">Maks. HP</span>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Maksimal HP">
+            {JUMLAH_HP.map((n) => (
+              <button type="button" key={n} role="radio" aria-checked={maxHp === n}
+                onClick={() => setMaxHp(n)} className={pilihanCls(maxHp === n)}>
+                {n} HP
+                {maxHp === n && <Centang />}
+              </button>
+            ))}
+          </div>
         </div>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm text-slate-400">Catatan (opsional)</span>
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="mis. bayar via QRIS"
+            className="px-4 py-3 rounded-xl bg-[#0B0F19] border border-slate-700 text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-400" />
+        </label>
 
         <button type="submit" disabled={saving}
-          className="py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-[#3F4126] font-bold text-base transition-colors">
+          className="py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] disabled:opacity-60 text-[#3F4126] font-bold text-base transition-all">
           {saving ? 'Membuat kode…' : 'Buat kode'}
         </button>
 
-        {baru && (
-          <div className="p-4 rounded-xl bg-amber-400/10 border border-amber-400/40 flex flex-col gap-3">
-            <span className="text-sm text-amber-200">Kode baru{baru.buyer ? ` untuk ${baru.buyer}` : ''}:</span>
-            <span className="font-mono text-2xl sm:text-3xl font-bold tracking-wider text-amber-300 select-all break-all">{baru.code}</span>
-            <div className="flex flex-wrap gap-2">
+      </form>
+
+      {/* BOARD KODE BARU */}
+      {baru && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setBaru(null)} role="dialog" aria-modal="true" aria-label="Kode baru">
+          <div onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700 shadow-2xl p-6 flex flex-col items-center gap-4 text-center">
+            <div className="w-14 h-14 rounded-full bg-amber-400 flex items-center justify-center text-[#3F4126]">
+              <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-slate-100">Kode berhasil dibuat</h3>
+              {baru.buyer && <p className="text-sm text-slate-400 mt-1">untuk {baru.buyer}</p>}
+            </div>
+            <div className="w-full py-4 px-3 rounded-2xl bg-[#0B0F19] border border-amber-400/40">
+              <span className="font-mono text-2xl sm:text-3xl font-bold tracking-wider text-amber-300 select-all break-all">{baru.code}</span>
+            </div>
+            <div className="w-full grid grid-cols-2 gap-2 text-sm">
+              <div className="rounded-xl bg-[#0B0F19] border border-slate-700 py-2.5">
+                <div className="text-slate-500 text-xs">Paket</div>
+                <div className="text-slate-100 font-semibold">{durasiLabel(baru.duration_days)}</div>
+              </div>
+              <div className="rounded-xl bg-[#0B0F19] border border-slate-700 py-2.5">
+                <div className="text-slate-500 text-xs">Maks. HP</div>
+                <div className="text-slate-100 font-semibold">{baru.max_devices} HP</div>
+              </div>
+            </div>
+            {baru.expires_at && (
+              <p className="text-xs text-slate-400">Berlaku sampai {fmtTanggal(baru.expires_at)}</p>
+            )}
+            <div className="w-full flex flex-col gap-2">
               <button type="button" onClick={() => salin(baru.code, 'baru-kode')}
-                className="px-4 py-2 rounded-lg bg-amber-400 text-[#3F4126] text-sm font-semibold">
+                className="py-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-[#3F4126] font-bold transition-all">
                 {copied === 'baru-kode' ? 'Tersalin ✓' : 'Salin kode'}
               </button>
               <button type="button" onClick={() => salin(pesanWA(baru), 'baru-wa')}
-                className="px-4 py-2 rounded-lg border border-amber-400/60 text-amber-300 text-sm font-semibold">
+                className="py-3 rounded-xl border border-amber-400/60 text-amber-300 font-semibold hover:bg-amber-400/10 active:scale-[0.98] transition-all">
                 {copied === 'baru-wa' ? 'Tersalin ✓' : 'Salin pesan untuk WA'}
+              </button>
+              <button type="button" onClick={() => setBaru(null)}
+                className="py-2.5 rounded-xl text-slate-400 hover:text-slate-200 text-sm">
+                Tutup
               </button>
             </div>
           </div>
-        )}
-      </form>
+        </div>
+      )}
 
       {/* DAFTAR KODE */}
       <div className="flex flex-col gap-3">
