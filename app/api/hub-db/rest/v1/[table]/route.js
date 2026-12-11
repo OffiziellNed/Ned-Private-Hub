@@ -4,7 +4,7 @@ import { isUnlocked } from '../../../../../../lib/hub';
 // Hanya tabel di bawah ini yang boleh, dan hanya setelah PIN benar.
 export const dynamic = 'force-dynamic';
 
-const TABLES = new Set(['angsuran_rumah', 'transaksi_keuangan', 'prompts_gallery', 'gemini_gallery', 'chatgpt_gallery']);
+const TABLES = new Set(['angsuran_rumah', 'transaksi_keuangan', 'prompts_gallery', 'gemini_gallery', 'chatgpt_gallery', 'ourvid_codes', 'ourvid_activations']);
 const PASS_HEADERS = ['accept', 'content-type', 'prefer', 'range', 'range-unit', 'accept-profile', 'content-profile'];
 
 async function forward(req, ctx) {
