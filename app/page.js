@@ -549,7 +549,7 @@ const GAME_PS1_DATA = [
   {
     "no": 45,
     "nama": "3Xtreme",
-    "link": "https://drive.google.com/drive/folders/1zZiHQj-Zm2vfM_X0A9SlFvGY2Sc3L_bR?usp=sharing",
+    "link": "https://drive.google.com/drive/folders/1X9qKD6Z0lon7n-7b68HE9TwrBKZyEqnY?usp=sharing",
     "platform": "Google Drive",
     "tipe": "Folder",
     "jumlah": "2",
