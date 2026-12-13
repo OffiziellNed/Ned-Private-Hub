@@ -46,6 +46,9 @@ const generateAngsuranData = () => {
 // Link download langsung ePSXe (Mediafire)
 const EPSXE_DOWNLOAD_LINK = 'https://download2262.mediafire.com/m9jvdk1q387gjPvz297XbI06x0ta5CQA3ogBm6rFoBRg3iOXfeEg7pu6tKJXJyzh8IeoAt0-1SdRvoFccAnyFBiXfEefkTzqdHDkg3GSqoemTcpkkP9aZ0oasfVvrBbzQ4-S037tMTSRS_Keu2-w87zlX5dY4uwsMGiP2mLjUfwk/y2ze58to38d6va8/ePSXe.apk';
 
+// Link download aplikasi emulator PurplePad (Google Drive)
+const PURPLEPAD_DOWNLOAD_LINK = 'https://drive.google.com/file/d/1X8yz9i85v2DwHKs3BCB4fB7tI1BUtIrF/view?usp=sharing';
+
 const GAME_PS1_DATA = [
   {
     "no": 1,
@@ -1392,7 +1395,7 @@ export default function Dashboard() {
     }));
   };
 
-  const [boardFormat, setBoardFormat] = useState('email'); // email | whatsapp
+  const [boardFormat, setBoardFormat] = useState('email'); // email | whatsapp | purplepad
 
   const getJumlahFileDisplay = (g) => {
     const j = (g.jumlah || '').toString().trim();
@@ -1415,7 +1418,53 @@ export default function Dashboard() {
     return false;
   };
 
+  // Template board untuk emulator PurplePad
+  const generatePurplePadText = () => {
+    let daftarGame = '';
+    if (selectedGamesList.length === 0) {
+      daftarGame = `Judul: (Belum ada game dipilih - centang game di tabel bawah)
+Link: -
+`;
+    } else {
+      selectedGamesList.forEach(g => {
+        daftarGame += `Judul: ${g.nama}
+Link: ${g.link}
+Jumlah File: ${getJumlahFileDisplay(g)}
+`;
+        if (isMultiFile(g)) {
+          daftarGame += `Download 1 per 1 file game ini.
+`;
+        }
+        daftarGame += `
+`;
+      });
+    }
+
+    return `Download PurplePad
+Informasi: ini adalah emulator, sebuah aplikasi di Android yang berfungsi menjalankan game-game PS 1
+Link: ${PURPLEPAD_DOWNLOAD_LINK}
+Saran, Tidak tap langsung. Copy linknya dan Paste ke browser seperti chrome, opera dsb
+
+Instal PurplePad
+1. Tap hasil download PurplePad.apk dan Install
+2. Kalau muncul kolom App Scan Recommend, tap 'More Details' ( https://prnt.sc/RURvncLd7qo1 )
+3. Lalu tap 'Instal without scanning' ( https://prnt.sc/yZUtFb4JUMBX )
+Sebagai gambaran, Aplikasi ini tidak ada di playstore, jadi itu semacam peringatan saja dari google karena kita instal aplikasi diluar playstore.
+
+Download Game PS 1
+Pastikan PurplePad sudah di Instal, Langkah selanjutnya adalah
+1. Copy link game dibawah ini
+
+${daftarGame}2. Buka aplikasi PurplePad
+3. Tap icon download, ( https://prnt.sc/R4uXw9CKxRqA )
+4. Copy link-nya di kolom yang tersedia ( https://prnt.sc/9D4clkFwIgOM )
+5. Lalu Tap Download
+6. Setelah Download, balik ke dashboard PurplePad, tap scan file
+7. Selamat bermain`;
+  };
+
   const generateBoardFullText = (format = boardFormat) => {
+    if (format === 'purplepad') return generatePurplePadText();
     const isWA = format === 'whatsapp';
     // helper untuk format WA
     const bold = (t) => isWA ? `*${t}*` : t;
@@ -1442,7 +1491,7 @@ Jumlah File: -
       selectedGamesList.forEach(g => {
         const jumlah = getJumlahFileDisplay(g);
         text += `Judul: ${g.nama}
-Link: ${g.download || g.link}
+Link: ${g.link}
 Jumlah File: ${jumlah}
 `;
         if (isMultiFile(g)) {
@@ -2208,6 +2257,7 @@ Size: ${g.ukuran}
                 <div className="flex items-center bg-[#0B0F19] border border-slate-700/60 rounded-lg p-0.5">
                   <button onClick={() => setBoardFormat('email')} className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${boardFormat==='email' ? 'bg-white text-slate-900 shadow' : 'text-slate-500 hover:text-slate-300'}`}>Email</button>
                   <button onClick={() => setBoardFormat('whatsapp')} className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${boardFormat==='whatsapp' ? 'bg-emerald-500 text-white shadow' : 'text-slate-500 hover:text-slate-300'}`}>WhatsApp</button>
+                  <button onClick={() => setBoardFormat('purplepad')} className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${boardFormat==='purplepad' ? 'bg-purple-600 text-white shadow' : 'text-slate-500 hover:text-slate-300'}`}>PurplePad</button>
                 </div>
                 <button 
                   onClick={handleCopyBoard}
@@ -2221,13 +2271,22 @@ Size: ${g.ukuran}
                   ) : (
                     <>
                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-                      Copy {boardFormat==='whatsapp' ? 'WA' : 'Email'}
+                      Copy {boardFormat==='whatsapp' ? 'WA' : boardFormat==='purplepad' ? 'PurplePad' : 'Email'}
                     </>
                   )}
                 </button>
               </div>
             </div>
 
+            {boardFormat === 'purplepad' ? (
+            <div className="p-3 sm:p-4 text-[10px] sm:text-[11px] leading-[1.6] text-slate-300 bg-[#0B0F19] break-words font-sans whitespace-pre-wrap">
+              {generatePurplePadText().split(/(https?:\/\/\S+)/g).map((bagian, i) => (
+                /^https?:\/\//.test(bagian)
+                  ? <a key={i} href={bagian} target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:text-purple-200 underline break-all">{bagian}</a>
+                  : <span key={i}>{bagian}</span>
+              ))}
+            </div>
+            ) : (
             <div className="p-3 sm:p-4 text-[10px] sm:text-[11px] leading-[1.5] text-slate-300 bg-[#0B0F19] break-words font-sans">
               <div className="space-y-3">
                 <div>
@@ -2257,7 +2316,7 @@ Size: ${g.ukuran}
                         return (
                           <div key={g.no} className="bg-[#0B0F19] border border-slate-800/40 rounded-md p-2">
                             <p className="text-slate-200 font-semibold text-[10px]">Judul: <span className="text-white font-bold">{g.nama}</span></p>
-                            <p className="text-slate-400 mt-0.5 break-all text-[9px]">Link: <a href={g.download || g.link} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline">{g.download || g.link}</a></p>
+                            <p className="text-slate-400 mt-0.5 break-all text-[9px]">Link: <a href={g.link} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline">{g.link}</a></p>
                             <p className="text-slate-400 mt-0.5 text-[9px]">Jumlah File: <span className="text-slate-200 font-medium">{jumlah}</span></p>
                             {multi && (
                               <p className="mt-1 text-[8px] text-amber-300/80 bg-amber-500/10 border border-amber-500/20 rounded px-1.5 py-0.5">Download 1 per 1 file game ini, hasil download nya disarankan ditempatkan dalam 1 folder agar terlihat rapi.</p>
@@ -2291,6 +2350,7 @@ Size: ${g.ukuran}
                 </div>
               </div>
             </div>
+            )}
           </div>
 
           {/* TABEL GAME - STYLE MIRIP ANGSURAN */}
