@@ -85,7 +85,7 @@ const BANKS = [
   { id: 'BANKDKI', name: 'Bank DKI', logo: null, color: '#211e1f', logoScale: 1 },
   { id: 'SEABANK', name: 'SeaBank', logo: null, color: '#eb6125', logoScale: 1 },
   { id: 'JENIUS', name: 'Jenius', logo: null, color: '#3179a6', logoScale: 1 },
-  { id: 'DANA', name: 'DANA', logo: null, color: '#09aed8', logoScale: 1 },
+  { id: 'DANA', name: 'DANA', logo: '/bank/DANA.png', color: '#09aed8', logoScale: 1 },
   { id: 'OVO', name: 'OVO', logo: null, color: '#4c3089', logoScale: 1 },
   { id: 'SHOPEE', name: 'Shopee', logo: null, color: '#ed4d2c', logoScale: 1 },
   { id: 'PEGADAIAN', name: 'Pegadaian', logo: null, color: '#20ad4b', logoScale: 1 },
