@@ -60,7 +60,7 @@ const TEMPLATES = [
     warna: {
       BCA: '#1861ae', BNI: '#1d6a87', BRI: '#06529c', MANDIRI: '#0e4472', BSI: '#22a49d',
       CIMBNIAGA: '#781215', PERMATA: '#0f4f45', BTN: '#195882', BANKDKI: '#211e1f', SEABANK: '#eb6125',
-      JENIUS: '#3179a6', DANA: '#09aed8', OVO: '#4c3089', SHOPEE: '#ed4d2c', PEGADAIAN: '#20ad4b',
+      JENIUS: '#09aed8', DANA: '#3986c7', OVO: '#4c3089', SHOPEE: '#ed4d2c', PEGADAIAN: '#20ad4b',
     },
   },
 ];
@@ -84,8 +84,8 @@ const BANKS = [
   { id: 'BTN', name: 'BTN', logo: null, color: '#195882', logoScale: 1 },
   { id: 'BANKDKI', name: 'Bank DKI', logo: null, color: '#211e1f', logoScale: 1 },
   { id: 'SEABANK', name: 'SeaBank', logo: null, color: '#eb6125', logoScale: 1 },
-  { id: 'JENIUS', name: 'Jenius', logo: null, color: '#3179a6', logoScale: 1 },
-  { id: 'DANA', name: 'DANA', logo: null, color: '#09aed8', logoScale: 1 },
+  { id: 'JENIUS', name: 'Jenius', logo: null, color: '#09aed8', logoScale: 1 },
+  { id: 'DANA', name: 'DANA', logo: '/bank/DANA.png', color: '#3986c7', logoScale: 1 },
   { id: 'OVO', name: 'OVO', logo: null, color: '#4c3089', logoScale: 1 },
   { id: 'SHOPEE', name: 'Shopee', logo: null, color: '#ed4d2c', logoScale: 1 },
   { id: 'PEGADAIAN', name: 'Pegadaian', logo: null, color: '#20ad4b', logoScale: 1 },
