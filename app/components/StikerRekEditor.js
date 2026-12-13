@@ -43,16 +43,18 @@ const TEMPLATES = [
       ['DANA', 'PEGADAIAN', 'SHOPEE', 'JENIUS', 'OVO', 'SEABANK', 'BTN', 'PERMATA', 'BANKDKI', 'BNI', 'BSI', 'BRI', 'CIMBNIAGA', 'MANDIRI', 'BCA']
         .map((id) => [id, `/stiker/model-a/${id}.webp`])
     ),
-    // Bingkai dipotong rapat (sisa ruang kosong dibuang) lalu diperbesar 2x
-    w: 2236,
-    h: 1508,
-    cx: 1117,
-    cy: 754,
-    rows: [{ logoY: 430, nomorY: 780 }],
-    namaY: 1070,
-    textMaxW: 1760,
-    snap: 24,
-    size: { logo0: 220, nomor0: 240, nama: 170 },
+    // Kanvas tetap 1146x1146; bingkai digambar lebih besar sampai
+    // ~12px dari tepi kiri & kanan kanvas (file bingkai 2236x1508)
+    w: 1146,
+    h: 1146,
+    cx: 573,
+    cy: 573,
+    baseRect: { x: -7.76, y: 180.98, w: 1162.55, h: 784.05 },
+    rows: [{ logoY: 409, nomorY: 591 }],
+    namaY: 742,
+    textMaxW: 915,
+    snap: 12,
+    size: { logo0: 115, nomor0: 125, nama: 88 },
     banks: ['BCA', 'BNI', 'BRI', 'MANDIRI', 'BSI', 'CIMBNIAGA', 'PERMATA', 'BTN', 'BANKDKI', 'SEABANK', 'JENIUS', 'DANA', 'OVO', 'SHOPEE', 'PEGADAIAN'],
     // Warna font = warna bingkai luar masing-masing bank
     warna: {
@@ -239,7 +241,10 @@ export default function StikerRekEditor() {
 
     const ready = (img) => img && img.complete && img.naturalWidth;
     const base = imgCache.current[baseSrc];
-    if (ready(base)) ctx.drawImage(base, 0, 0, W, H);
+    if (ready(base)) {
+      const r = tpl.baseRect || { x: 0, y: 0, w: W, h: H };
+      ctx.drawImage(base, r.x, r.y, r.w, r.h);
+    }
 
     const newBoxes = {};
 
