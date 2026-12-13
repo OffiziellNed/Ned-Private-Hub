@@ -49,6 +49,29 @@ const EPSXE_DOWNLOAD_LINK = 'https://download2262.mediafire.com/m9jvdk1q387gjPvz
 // Link download aplikasi emulator PurplePad (Google Drive)
 const PURPLEPAD_DOWNLOAD_LINK = 'https://drive.google.com/file/d/1X8yz9i85v2DwHKs3BCB4fB7tI1BUtIrF/view?usp=sharing';
 
+// Template board PurplePad, dipakai di PS 1 dan PSP (platform: 'PS 1' / 'PSP')
+const buatTeksPurplePad = (platform, daftarGame) => `Download PurplePad
+Informasi: ini adalah emulator, sebuah aplikasi di Android yang berfungsi menjalankan game-game ${platform}
+Link: ${PURPLEPAD_DOWNLOAD_LINK}
+Saran, Tidak tap langsung. Copy linknya dan Paste ke browser seperti chrome, opera dsb
+
+Instal PurplePad
+1. Tap hasil download PurplePad.apk dan Install
+2. Kalau muncul kolom App Scan Recommend, tap 'More Details' ( https://prnt.sc/RURvncLd7qo1 )
+3. Lalu tap 'Instal without scanning' ( https://prnt.sc/yZUtFb4JUMBX )
+Sebagai gambaran, Aplikasi ini tidak ada di playstore, jadi itu semacam peringatan saja dari google karena kita instal aplikasi diluar playstore.
+
+Download Game ${platform}
+Pastikan PurplePad sudah di Instal, Langkah selanjutnya adalah
+1. Copy link game dibawah ini
+
+${daftarGame}2. Buka aplikasi PurplePad
+3. Tap icon download, ( https://prnt.sc/R4uXw9CKxRqA )
+4. Copy link-nya di kolom yang tersedia ( https://prnt.sc/9D4clkFwIgOM )
+5. Lalu Tap Download
+6. Setelah Download, balik ke dashboard PurplePad, tap scan file
+7. Selamat bermain`;
+
 const GAME_PS1_DATA = [
   {
     "no": 1,
@@ -1440,27 +1463,7 @@ Jumlah File: ${getJumlahFileDisplay(g)}
       });
     }
 
-    return `Download PurplePad
-Informasi: ini adalah emulator, sebuah aplikasi di Android yang berfungsi menjalankan game-game PS 1
-Link: ${PURPLEPAD_DOWNLOAD_LINK}
-Saran, Tidak tap langsung. Copy linknya dan Paste ke browser seperti chrome, opera dsb
-
-Instal PurplePad
-1. Tap hasil download PurplePad.apk dan Install
-2. Kalau muncul kolom App Scan Recommend, tap 'More Details' ( https://prnt.sc/RURvncLd7qo1 )
-3. Lalu tap 'Instal without scanning' ( https://prnt.sc/yZUtFb4JUMBX )
-Sebagai gambaran, Aplikasi ini tidak ada di playstore, jadi itu semacam peringatan saja dari google karena kita instal aplikasi diluar playstore.
-
-Download Game PS 1
-Pastikan PurplePad sudah di Instal, Langkah selanjutnya adalah
-1. Copy link game dibawah ini
-
-${daftarGame}2. Buka aplikasi PurplePad
-3. Tap icon download, ( https://prnt.sc/R4uXw9CKxRqA )
-4. Copy link-nya di kolom yang tersedia ( https://prnt.sc/9D4clkFwIgOM )
-5. Lalu Tap Download
-6. Setelah Download, balik ke dashboard PurplePad, tap scan file
-7. Selamat bermain`;
+    return buatTeksPurplePad('PS 1', daftarGame);
   };
 
   const generateBoardFullText = (format = boardFormat) => {
@@ -1600,7 +1603,27 @@ Size: ${g.ukuran}
     }));
   };
 
+  // Template board PurplePad untuk game PSP
+  const generatePspPurplePadText = () => {
+    let daftarGame = '';
+    if (selectedPspList.length === 0) {
+      daftarGame = `Judul: (Belum ada game dipilih - centang game di tabel bawah)
+Link: -
+`;
+    } else {
+      selectedPspList.forEach(g => {
+        daftarGame += `Judul: ${g.nama}
+Link: ${g.link}
+Size: ${g.ukuran}
+
+`;
+      });
+    }
+    return buatTeksPurplePad('PSP', daftarGame);
+  };
+
   const generatePspBoardFullText = (format = pspBoardFormat) => {
+    if (format === 'purplepad') return generatePspPurplePadText();
     const isWA = format === 'whatsapp';
     const bold = (t) => isWA ? `*${t}*` : t;
     const italic = (t) => isWA ? `_${t}_` : t;
@@ -2470,6 +2493,7 @@ Size: ${g.ukuran}
                 <div className="flex items-center bg-[#0B0F19] border border-slate-700/60 rounded-lg p-0.5">
                   <button onClick={() => setPspBoardFormat('email')} className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${pspBoardFormat==='email' ? 'bg-white text-slate-900 shadow' : 'text-slate-500 hover:text-slate-300'}`}>Email</button>
                   <button onClick={() => setPspBoardFormat('whatsapp')} className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${pspBoardFormat==='whatsapp' ? 'bg-blue-500 text-white shadow' : 'text-slate-500 hover:text-slate-300'}`}>WhatsApp</button>
+                  <button onClick={() => setPspBoardFormat('purplepad')} className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${pspBoardFormat==='purplepad' ? 'bg-purple-600 text-white shadow' : 'text-slate-500 hover:text-slate-300'}`}>PurplePad</button>
                 </div>
                 <button 
                   onClick={handleCopyPspBoard}
@@ -2483,13 +2507,22 @@ Size: ${g.ukuran}
                   ) : (
                     <>
                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-                      Copy {pspBoardFormat==='whatsapp' ? 'WA' : 'Email'}
+                      Copy {pspBoardFormat==='whatsapp' ? 'WA' : pspBoardFormat==='purplepad' ? 'PurplePad' : 'Email'}
                     </>
                   )}
                 </button>
               </div>
             </div>
 
+            {pspBoardFormat === 'purplepad' ? (
+            <div className="p-3 sm:p-4 text-[10px] sm:text-[11px] leading-[1.6] text-slate-300 bg-[#0B0F19] break-words font-sans whitespace-pre-wrap">
+              {generatePspPurplePadText().split(/(https?:\/\/\S+)/g).map((bagian, i) => (
+                /^https?:\/\//.test(bagian)
+                  ? <a key={i} href={bagian} target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:text-purple-200 underline break-all">{bagian}</a>
+                  : <span key={i}>{bagian}</span>
+              ))}
+            </div>
+            ) : (
             <div className="p-3 sm:p-4 text-[10px] sm:text-[11px] leading-[1.5] text-slate-300 bg-[#0B0F19] break-words font-sans">
               <div className="space-y-3">
                 <div>
@@ -2536,6 +2569,7 @@ Size: ${g.ukuran}
                 </div>
               </div>
             </div>
+            )}
           </div>
 
           {/* TABEL PSP - STYLE MIRIP ANGSURAN */}
