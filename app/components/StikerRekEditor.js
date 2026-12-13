@@ -4,6 +4,7 @@
 // Editor Sticker Rekening WhatsApp
 // - Template "Model 3 in 1": gambar dasar polos + 3 garis putus-putus
 //   (3 rekening: logo bank + nomor, 1 nama pemilik)
+// - Template "Model A": 1 rekening, bingkai ikut bank yang dipilih
 // - Warna nomor rekening otomatis ikut warna bank-nya
 // - Tiap logo, nomor, garis, dan nama bisa diatur sendiri-sendiri
 // - Objek bisa digeser langsung di gambar, otomatis nempel ke tengah
@@ -30,6 +31,34 @@ const TEMPLATES = [
     ],
     namaY: 2775,
     textMaxW: 2700,
+    snap: 30,
+    size: { logo0: 210, logo1: 210, logo2: 210, nomor0: 335, nomor1: 335, nomor2: 335, nama: 280 },
+    banks: ['BCA', 'BNI', 'BRI', 'MANDIRI', 'BSI'],
+  },
+  {
+    id: 'modelA',
+    name: 'Model A',
+    // Bingkai beda untuk tiap bank: /stiker/model-a/<ID>.webp
+    bases: Object.fromEntries(
+      ['DANA', 'PEGADAIAN', 'SHOPEE', 'JENIUS', 'OVO', 'SEABANK', 'BTN', 'PERMATA', 'BANKDKI', 'BNI', 'BSI', 'BRI', 'CIMBNIAGA', 'MANDIRI', 'BCA']
+        .map((id) => [id, `/stiker/model-a/${id}.webp`])
+    ),
+    w: 1146,
+    h: 1146,
+    cx: 573,
+    cy: 573,
+    rows: [{ logoY: 415, nomorY: 590 }],
+    namaY: 735,
+    textMaxW: 880,
+    snap: 12,
+    size: { logo0: 110, nomor0: 120, nama: 85 },
+    banks: ['BCA', 'BNI', 'BRI', 'MANDIRI', 'BSI', 'CIMBNIAGA', 'PERMATA', 'BTN', 'BANKDKI', 'SEABANK', 'JENIUS', 'DANA', 'OVO', 'SHOPEE', 'PEGADAIAN'],
+    // Warna font = warna bingkai luar masing-masing bank
+    warna: {
+      BCA: '#1861ae', BNI: '#1d6a87', BRI: '#06529c', MANDIRI: '#0e4472', BSI: '#22a49d',
+      CIMBNIAGA: '#781215', PERMATA: '#0f4f45', BTN: '#195882', BANKDKI: '#211e1f', SEABANK: '#eb6125',
+      JENIUS: '#3179a6', DANA: '#09aed8', OVO: '#4c3089', SHOPEE: '#ed4d2c', PEGADAIAN: '#20ad4b',
+    },
   },
 ];
 
@@ -46,27 +75,36 @@ const BANKS = [
   { id: 'BRI', name: 'BRI', logo: '/bank/BRI.png', color: '#00529c', logoScale: 1 },
   { id: 'MANDIRI', name: 'Mandiri', logo: '/bank/MANDIRI.png', color: '#003d79', logoScale: 1 },
   { id: 'BSI', name: 'BSI', logo: '/bank/BSI.png', color: '#00a39d', logoScale: 1.45 },
+  // Logo belum ada (nanti ditambahkan di /public/bank lalu isi "logo")
+  { id: 'CIMBNIAGA', name: 'CIMB Niaga', logo: null, color: '#781215', logoScale: 1 },
+  { id: 'PERMATA', name: 'Permata', logo: null, color: '#0f4f45', logoScale: 1 },
+  { id: 'BTN', name: 'BTN', logo: null, color: '#195882', logoScale: 1 },
+  { id: 'BANKDKI', name: 'Bank DKI', logo: null, color: '#211e1f', logoScale: 1 },
+  { id: 'SEABANK', name: 'SeaBank', logo: null, color: '#eb6125', logoScale: 1 },
+  { id: 'JENIUS', name: 'Jenius', logo: null, color: '#3179a6', logoScale: 1 },
+  { id: 'DANA', name: 'DANA', logo: null, color: '#09aed8', logoScale: 1 },
+  { id: 'OVO', name: 'OVO', logo: null, color: '#4c3089', logoScale: 1 },
+  { id: 'SHOPEE', name: 'Shopee', logo: null, color: '#ed4d2c', logoScale: 1 },
+  { id: 'PEGADAIAN', name: 'Pegadaian', logo: null, color: '#20ad4b', logoScale: 1 },
 ];
 const bankOf = (id) => BANKS.find((b) => b.id === id);
 
 // Nomor rekening: hanya angka, otomatis diberi titik setiap 4 angka (0218.3549.86)
 const formatNomor = (v) => String(v).replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1.');
 
-const SNAP = 30;
 const DOUBLE_TAP_MS = 350;
 const handlesOf = (b) => [
   [b.x - 18, b.y - 18], [b.x + b.w + 18, b.y - 18],
   [b.x - 18, b.y + b.h + 18], [b.x + b.w + 18, b.y + b.h + 18],
 ];
 const WARNA_STANDAR = '#808080'; // RGB 128, 128, 128
-const DEFAULT_SIZE = { logo0: 210, logo1: 210, logo2: 210, nomor0: 335, nomor1: 335, nomor2: 335, nama: 280 };
 
 function defaultLayout(t) {
   const l = {};
   t.rows.forEach((r, i) => {
     l[`logo${i}`] = { x: t.cx, y: r.logoY };
     l[`nomor${i}`] = { x: t.cx, y: r.nomorY };
-    l[`garis${i}`] = { x: t.cx, y: r.garisY };
+    if (r.garisY != null) l[`garis${i}`] = { x: t.cx, y: r.garisY };
   });
   l.nama = { x: t.cx, y: t.namaY };
   return l;
@@ -130,7 +168,24 @@ export default function StikerRekEditor() {
   const [nama, setNama] = useState('NOVILIS APRIANI');
   const [namaWarna, setNamaWarna] = useState('bank0'); // bank0 / bank1 / bank2 / standar / custom
   const [namaCustom, setNamaCustom] = useState('#333333');
-  const [ukuran, setUkuran] = useState(DEFAULT_SIZE);
+  const [ukuran, setUkuran] = useState(TEMPLATES[0].size);
+  // Rekening yang dipakai template aktif (3 in 1 = 3, Model A = 1)
+  const rekAktif = rek.slice(0, tpl.rows.length);
+  const warnaBank = (id) => tpl.warna?.[id] || bankOf(id)?.color;
+  const baseSrc = tpl.bases ? tpl.bases[rekAktif[0]?.bank] : tpl.base;
+  const ui = W / 3125; // skala garis bantu supaya sama besar di semua template
+  const langkah = Math.max(0.2, ui); // tombol ▲▼ geser 10px di 3 in 1, ±4px di Model A
+
+  const gantiTemplate = (id) => {
+    const t = TEMPLATES.find((x) => x.id === id) || TEMPLATES[0];
+    setTemplateId(t.id);
+    setLayout(defaultLayout(t));
+    setUkuran(t.size);
+    setSelected(null);
+    // bank yang tidak tersedia di template baru diganti bank pertama template itu
+    setRek((list) => list.map((r, i) => (r.bank === '' && t.rows.length > 1 && i > 0) || t.banks.includes(r.bank) ? r : { ...r, bank: t.banks[0] }));
+    if (namaWarna.startsWith('bank') && Number(namaWarna.slice(4)) >= t.rows.length) setNamaWarna('bank0');
+  };
   const [layout, setLayout] = useState(() => defaultLayout(TEMPLATES[0]));
   const [autoFit, setAutoFit] = useState(false);
   const [selected, setSelected] = useState(null);
@@ -148,8 +203,8 @@ export default function StikerRekEditor() {
 
   // Muat gambar (template, garis, logo bank)
   useEffect(() => {
-    [...TEMPLATES.flatMap((t) => [t.base, t.garis]), ...BANKS.map((b) => b.logo)].forEach((src) => {
-      if (imgCache.current[src]) return;
+    [...TEMPLATES.flatMap((t) => [t.base, t.garis, ...Object.values(t.bases || {})]), ...BANKS.map((b) => b.logo)].forEach((src) => {
+      if (!src || imgCache.current[src]) return;
       const img = new Image();
       img.onload = () => setTick((t) => t + 1);
       img.src = src;
@@ -161,14 +216,14 @@ export default function StikerRekEditor() {
     if (namaWarna === 'custom') return namaCustom;
     if (namaWarna === 'standar') return WARNA_STANDAR;
     const i = Number(namaWarna.replace('bank', ''));
-    return bankOf(rek[i]?.bank)?.color || WARNA_STANDAR;
+    return warnaBank(rekAktif[i]?.bank) || WARNA_STANDAR;
   };
 
   // Kotak pegangan selalu sekitar 16px di layar, berapa pun lebar kanvas yang tampil
   const handlePx = () => {
     const c = canvasRef.current;
     const lebar = c ? c.getBoundingClientRect().width : 0;
-    return lebar ? Math.max(40, (16 * W) / lebar) : 64;
+    return lebar ? Math.max(40 * ui, (16 * W) / lebar) : 64 * ui;
   };
 
   const draw = (ctx, showUi) => {
@@ -177,13 +232,13 @@ export default function StikerRekEditor() {
     ctx.clearRect(0, 0, W, H);
 
     const ready = (img) => img && img.complete && img.naturalWidth;
-    const base = imgCache.current[tpl.base];
+    const base = imgCache.current[baseSrc];
     if (ready(base)) ctx.drawImage(base, 0, 0, W, H);
 
     const newBoxes = {};
 
     // --- Garis putus-putus ---
-    const garis = imgCache.current[tpl.garis];
+    const garis = tpl.garis && imgCache.current[tpl.garis];
     if (ready(garis)) {
       tpl.rows.forEach((_, i) => {
         const k = `garis${i}`;
@@ -219,10 +274,10 @@ export default function StikerRekEditor() {
       newBoxes[key] = { x: layout[key].x - (kiri + kanan) / 2, y: layout[key].y - size * 0.55, w: kiri + kanan, h: size * 1.1 };
     };
 
-    rek.forEach((r, i) => {
+    rekAktif.forEach((r, i) => {
       const b = bankOf(r.bank);
       if (!b) return; // kolom tidak dipakai
-      const img = imgCache.current[b.logo];
+      const img = b.logo && imgCache.current[b.logo]; // bank tanpa logo: logo dilewati
       const lk = `logo${i}`;
       if (ready(img)) {
         const h = ukuran[lk] * b.logoScale;
@@ -232,7 +287,7 @@ export default function StikerRekEditor() {
         ctx.drawImage(img, x, y, w, h);
         newBoxes[lk] = { x, y, w, h };
       }
-      drawText(`nomor${i}`, r.nomor, b.color);
+      drawText(`nomor${i}`, r.nomor, warnaBank(r.bank));
     });
     drawText('nama', nama, warnaNama());
 
@@ -240,10 +295,10 @@ export default function StikerRekEditor() {
       boxes.current = newBoxes;
       const sel = selected && newBoxes[selected];
       if (sel) {
-        ctx.setLineDash([24, 18]);
-        ctx.lineWidth = 7;
+        ctx.setLineDash([24 * ui, 18 * ui]);
+        ctx.lineWidth = Math.max(2, 7 * ui);
         ctx.strokeStyle = '#a855f7';
-        ctx.strokeRect(sel.x - 18, sel.y - 18, sel.w + 36, sel.h + 36);
+        ctx.strokeRect(sel.x - 18 * ui, sel.y - 18 * ui, sel.w + 36 * ui, sel.h + 36 * ui);
         ctx.setLineDash([]);
         // Pegangan di 4 sudut untuk besar-kecilkan objek (garis tidak bisa di-resize)
         if (!selected.startsWith('garis')) {
@@ -257,7 +312,7 @@ export default function StikerRekEditor() {
           });
         }
       }
-      ctx.lineWidth = 5;
+      ctx.lineWidth = Math.max(2, 5 * ui);
       ctx.strokeStyle = '#ec4899';
       if (guides.v) { ctx.beginPath(); ctx.moveTo(tpl.cx, 0); ctx.lineTo(tpl.cx, H); ctx.stroke(); }
       if (guides.h) { ctx.beginPath(); ctx.moveTo(0, tpl.cy); ctx.lineTo(W, tpl.cy); ctx.stroke(); }
@@ -349,8 +404,8 @@ export default function StikerRekEditor() {
     }
     let x = d.key.startsWith('garis') ? tpl.cx : p.x - d.dx; // garis hanya naik-turun
     let y = p.y - d.dy;
-    const v = Math.abs(x - tpl.cx) < SNAP;
-    const h = Math.abs(y - tpl.cy) < SNAP;
+    const v = Math.abs(x - tpl.cx) < tpl.snap;
+    const h = Math.abs(y - tpl.cy) < tpl.snap;
     if (v) x = tpl.cx;
     if (h) y = tpl.cy;
     setGuides({ v, h });
@@ -383,7 +438,7 @@ export default function StikerRekEditor() {
   const geserY = (key, dy) => { setSelected(key); setLayout((l) => ({ ...l, [key]: { ...l[key], y: l[key].y + dy } })); };
   const setY = (key, y) => { setSelected(key); setLayout((l) => ({ ...l, [key]: { ...l[key], y } })); };
   const tengahkanSemua = () => setLayout((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, x: tpl.cx }])));
-  const reset = () => { setLayout(defaultLayout(tpl)); setUkuran(DEFAULT_SIZE); };
+  const reset = () => { setLayout(defaultLayout(tpl)); setUkuran(tpl.size); };
   const setRekField = (i, field, value) => setRek((list) => list.map((r, j) => (j === i ? { ...r, [field]: value } : r)));
 
   const simpanPng = () => {
@@ -393,7 +448,7 @@ export default function StikerRekEditor() {
     draw(c.getContext('2d'), false);
     const safe = (s) => s.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
     const a = document.createElement('a');
-    a.download = `Stiker-3in1-${safe(nama) || 'rekening'}.png`;
+    a.download = `Stiker-${safe(tpl.name)}-${safe(nama) || 'rekening'}.png`;
     a.href = c.toDataURL('image/png');
     a.click();
   };
@@ -437,7 +492,7 @@ export default function StikerRekEditor() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <span className={label}>Template</span>
-              <select value={templateId} onChange={(e) => setTemplateId(e.target.value)} className={inputCls} style={inputStyle}>
+              <select value={templateId} onChange={(e) => gantiTemplate(e.target.value)} className={inputCls} style={inputStyle}>
                 {TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
             </div>
@@ -453,48 +508,53 @@ export default function StikerRekEditor() {
         {/* DATA REKENING: tiap rekening punya ukuran logo, ukuran nomor, dan garisnya sendiri */}
         <div className={card}>
           <span className={label}>Data Rekening (warna font ikut bank)</span>
-          {rek.map((r, i) => {
+          {rekAktif.map((r, i) => {
             const aktif = !!bankOf(r.bank);
+            const adaLogo = !!bankOf(r.bank)?.logo;
             return (
               <div key={i} className="mb-4 pb-4 border-b border-slate-800 last:border-b-0 last:mb-0 last:pb-0">
                 <div className="flex gap-2 items-center">
-                  <span className="text-xs font-bold text-slate-500 w-4 shrink-0">{i + 1}</span>
-                  <span className="w-4 h-4 rounded-full shrink-0 border border-slate-600" style={{ backgroundColor: bankOf(r.bank)?.color || 'transparent' }} />
-                  <select value={r.bank} onChange={(e) => setRekField(i, 'bank', e.target.value)} className="w-28 shrink-0 border border-slate-700 text-sm rounded-lg px-2 py-2.5 outline-none focus:border-orange-500" style={inputStyle}>
-                    {BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                    <option value="">Kosong</option>
+                  {rekAktif.length > 1 && <span className="text-xs font-bold text-slate-500 w-4 shrink-0">{i + 1}</span>}
+                  <span className="w-4 h-4 rounded-full shrink-0 border border-slate-600" style={{ backgroundColor: warnaBank(r.bank) || 'transparent' }} />
+                  <select value={r.bank} onChange={(e) => setRekField(i, 'bank', e.target.value)} className="w-32 shrink-0 border border-slate-700 text-sm rounded-lg px-2 py-2.5 outline-none focus:border-orange-500" style={inputStyle}>
+                    {tpl.banks.map((id) => bankOf(id)).filter(Boolean).map((b) => <option key={b.id} value={b.id}>{b.name}{b.logo ? '' : ' (logo belum ada)'}</option>)}
+                    {rekAktif.length > 1 && <option value="">Kosong</option>}
                   </select>
-                  <input value={r.nomor} inputMode="numeric" onChange={(e) => setRekField(i, 'nomor', formatNomor(e.target.value))} placeholder={`Nomor rekening ${i + 1}`} className={inputCls} style={inputStyle} />
+                  <input value={r.nomor} inputMode="numeric" onChange={(e) => setRekField(i, 'nomor', formatNomor(e.target.value))} placeholder={`Nomor rekening${rekAktif.length > 1 ? ` ${i + 1}` : ''}`} className={inputCls} style={inputStyle} />
                 </div>
-                <div className={`mt-2 pl-6 ${aktif ? '' : 'opacity-40 pointer-events-none'}`}>
-                  <UkuranSlider label={`Ukuran logo ${bankOf(r.bank)?.name || ''}`} value={ukuran[`logo${i}`]} max={800} onChange={(v) => setUk(`logo${i}`, v)} onReset={() => setUk(`logo${i}`, DEFAULT_SIZE[`logo${i}`])} />
+                <div className={`mt-2 pl-6 ${adaLogo ? '' : 'opacity-40 pointer-events-none'}`}>
+                  <UkuranSlider label={adaLogo ? `Ukuran logo ${bankOf(r.bank).name}` : 'Ukuran logo (logo belum ada)'} value={ukuran[`logo${i}`]} max={Math.round(800 * ui)} onChange={(v) => setUk(`logo${i}`, v)} onReset={() => setUk(`logo${i}`, tpl.size[`logo${i}`])} />
                   <PosisiAtasBawah
-                    label={`Posisi logo ${i + 1} (atas ↕ bawah)`}
+                    label={`Posisi logo${rekAktif.length > 1 ? ` ${i + 1}` : ''} (atas ↕ bawah)`}
                     offset={layout[`logo${i}`].y - tpl.rows[i].logoY}
-                    onNudge={(d) => geserY(`logo${i}`, d)}
+                    onNudge={(d) => geserY(`logo${i}`, d * langkah)}
                     onSet={(v) => setY(`logo${i}`, tpl.rows[i].logoY + v)}
                     onReset={() => setY(`logo${i}`, tpl.rows[i].logoY)}
-                    range={300}
+                    range={Math.round(300 * ui)}
                   />
-                  <UkuranSlider label="Ukuran nomor" value={ukuran[`nomor${i}`]} max={1000} onChange={(v) => setUk(`nomor${i}`, v)} onReset={() => setUk(`nomor${i}`, DEFAULT_SIZE[`nomor${i}`])} />
+                </div>
+                <div className={`pl-6 ${aktif ? '' : 'opacity-40 pointer-events-none'}`}>
+                  <UkuranSlider label="Ukuran nomor" value={ukuran[`nomor${i}`]} max={Math.round(1000 * ui)} onChange={(v) => setUk(`nomor${i}`, v)} onReset={() => setUk(`nomor${i}`, tpl.size[`nomor${i}`])} />
                   <PosisiAtasBawah
-                    label={`Posisi nomor ${i + 1} (atas ↕ bawah)`}
+                    label={`Posisi nomor${rekAktif.length > 1 ? ` ${i + 1}` : ''} (atas ↕ bawah)`}
                     offset={layout[`nomor${i}`].y - tpl.rows[i].nomorY}
-                    onNudge={(d) => geserY(`nomor${i}`, d)}
+                    onNudge={(d) => geserY(`nomor${i}`, d * langkah)}
                     onSet={(v) => setY(`nomor${i}`, tpl.rows[i].nomorY + v)}
                     onReset={() => setY(`nomor${i}`, tpl.rows[i].nomorY)}
-                    range={300}
+                    range={Math.round(300 * ui)}
                   />
                 </div>
-                <div className="mt-1 pl-6">
-                  <PosisiAtasBawah
-                    label={`Garis ${i + 1} (atas ↕ bawah)`}
-                    offset={layout[`garis${i}`].y - tpl.rows[i].garisY}
-                    onNudge={(d) => geserY(`garis${i}`, d)}
-                    onSet={(v) => setY(`garis${i}`, tpl.rows[i].garisY + v)}
-                    onReset={() => setY(`garis${i}`, tpl.rows[i].garisY)}
-                  />
-                </div>
+                {tpl.garis && (
+                  <div className="mt-1 pl-6">
+                    <PosisiAtasBawah
+                      label={`Garis ${i + 1} (atas ↕ bawah)`}
+                      offset={layout[`garis${i}`].y - tpl.rows[i].garisY}
+                      onNudge={(d) => geserY(`garis${i}`, d)}
+                      onSet={(v) => setY(`garis${i}`, tpl.rows[i].garisY + v)}
+                      onReset={() => setY(`garis${i}`, tpl.rows[i].garisY)}
+                    />
+                  </div>
+                )}
               </div>
             );
           })}
@@ -505,20 +565,20 @@ export default function StikerRekEditor() {
           <span className={label}>Nama Pemilik Rekening</span>
           <input value={nama} onChange={(e) => setNama(e.target.value.toUpperCase())} placeholder="NAMA PEMILIK" className={inputCls} style={inputStyle} />
           <div className="mt-2">
-            <UkuranSlider label="Ukuran nama" value={ukuran.nama} max={800} onChange={(v) => setUk('nama', v)} onReset={() => setUk('nama', DEFAULT_SIZE.nama)} />
+            <UkuranSlider label="Ukuran nama" value={ukuran.nama} max={Math.round(800 * ui)} onChange={(v) => setUk('nama', v)} onReset={() => setUk('nama', DEFAULT_SIZE.nama)} />
             <PosisiAtasBawah
               label="Posisi nama (atas ↕ bawah)"
               offset={layout.nama.y - tpl.namaY}
-              onNudge={(d) => geserY('nama', d)}
+              onNudge={(d) => geserY('nama', d * langkah)}
               onSet={(v) => setY('nama', tpl.namaY + v)}
               onReset={() => setY('nama', tpl.namaY)}
-              range={300}
+              range={Math.round(300 * ui)}
             />
           </div>
           <div className="flex gap-2 mt-2 items-center">
             <span className="text-xs text-slate-400 shrink-0">Warna nama</span>
             <select value={namaWarna} onChange={(e) => setNamaWarna(e.target.value)} className="flex-1 min-w-0 border border-slate-700 text-xs rounded-lg px-2 py-2 outline-none" style={inputStyle}>
-              {rek.map((r, i) => <option key={i} value={`bank${i}`}>Ikut bank {i + 1}{bankOf(r.bank) ? ` (${bankOf(r.bank).name})` : ''}</option>)}
+              {rekAktif.map((r, i) => <option key={i} value={`bank${i}`}>Ikut bank{rekAktif.length > 1 ? ` ${i + 1}` : ''}{bankOf(r.bank) ? ` (${bankOf(r.bank).name})` : ''}</option>)}
               <option value="standar">Standar (RGB 128, 128, 128)</option>
               <option value="custom">Bebas pilih warna</option>
             </select>
