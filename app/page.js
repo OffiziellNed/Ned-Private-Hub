@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import StikerRekEditor from './components/StikerRekEditor';
+import WaCepat from './components/WaCepat';
 import OurVidCodes from './components/OurVidCodes';
 
 // Memanggil kunci rahasia yang sudah disuntikkan Vercel secara otomatis
@@ -2214,6 +2215,9 @@ Size: ${g.ukuran}
             </div>
           </button>
         </div>
+
+        {/* CHAT WHATSAPP CEPAT - ketik nomor lalu langsung buka chat WA */}
+        <WaCepat />
       </div>
     );
   }
