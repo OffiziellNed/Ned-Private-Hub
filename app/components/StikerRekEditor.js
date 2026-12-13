@@ -40,7 +40,7 @@ const TEMPLATES = [
     name: 'Model A',
     // Bingkai beda untuk tiap bank: /stiker/model-a/<ID>.webp
     bases: Object.fromEntries(
-      ['DANA', 'PEGADAIAN', 'SHOPEE', 'JENIUS', 'OVO', 'SEABANK', 'BTN', 'PERMATA', 'BANKDKI', 'BNI', 'BSI', 'BRI', 'CIMBNIAGA', 'MANDIRI', 'BCA']
+      ['DANA', 'PEGADAIAN', 'SHOPEE', 'JENIUS', 'OVO', 'SEABANK', 'BTN', 'PERMATA', 'BANKDKI', 'BNI', 'BSI', 'BRI', 'CIMBNIAGA', 'MANDIRI', 'BCA', 'JAGO']
         .map((id) => [id, `/stiker/model-a/${id}.webp`])
     ),
     // Kanvas tetap 1146x1146; bingkai digambar lebih besar sampai
@@ -55,11 +55,11 @@ const TEMPLATES = [
     textMaxW: 915,
     snap: 12,
     size: { logo0: 115, nomor0: 125, nama: 88 },
-    banks: ['BCA', 'BNI', 'BRI', 'MANDIRI', 'BSI', 'CIMBNIAGA', 'PERMATA', 'BTN', 'BANKDKI', 'SEABANK', 'JENIUS', 'DANA', 'OVO', 'SHOPEE', 'PEGADAIAN'],
+    banks: ['BCA', 'BNI', 'BRI', 'MANDIRI', 'BSI', 'CIMBNIAGA', 'PERMATA', 'BTN', 'BANKDKI', 'SEABANK', 'JAGO', 'JENIUS', 'DANA', 'OVO', 'SHOPEE', 'PEGADAIAN'],
     // Warna font = warna bingkai luar masing-masing bank
     warna: {
       BCA: '#1861ae', BNI: '#1d6a87', BRI: '#06529c', MANDIRI: '#0e4472', BSI: '#22a49d',
-      CIMBNIAGA: '#781215', PERMATA: '#0f4f45', BTN: '#195882', BANKDKI: '#211e1f', SEABANK: '#eb6125',
+      CIMBNIAGA: '#781215', PERMATA: '#0f4f45', BTN: '#195882', BANKDKI: '#211e1f', SEABANK: '#eb6125', JAGO: '#fbaa1a',
       JENIUS: '#09aed8', DANA: '#3986c7', OVO: '#4c3089', SHOPEE: '#ed4d2c', PEGADAIAN: '#20ad4b',
     },
   },
@@ -84,6 +84,7 @@ const BANKS = [
   { id: 'BTN', name: 'BTN', logo: null, color: '#195882', logoScale: 1 },
   { id: 'BANKDKI', name: 'Bank DKI', logo: null, color: '#211e1f', logoScale: 1 },
   { id: 'SEABANK', name: 'SeaBank', logo: null, color: '#eb6125', logoScale: 1 },
+  { id: 'JAGO', name: 'Jago', logo: '/bank/JAGO.png', color: '#fbaa1a', logoScale: 1.15 },
   { id: 'JENIUS', name: 'Jenius', logo: null, color: '#09aed8', logoScale: 1 },
   { id: 'DANA', name: 'DANA', logo: '/bank/DANA.png', color: '#3986c7', logoScale: 1 },
   { id: 'OVO', name: 'OVO', logo: null, color: '#4c3089', logoScale: 1 },
