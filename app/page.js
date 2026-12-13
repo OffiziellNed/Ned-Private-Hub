@@ -48,7 +48,7 @@ const generateAngsuranData = () => {
 const EPSXE_DOWNLOAD_LINK = 'https://download2262.mediafire.com/m9jvdk1q387gjPvz297XbI06x0ta5CQA3ogBm6rFoBRg3iOXfeEg7pu6tKJXJyzh8IeoAt0-1SdRvoFccAnyFBiXfEefkTzqdHDkg3GSqoemTcpkkP9aZ0oasfVvrBbzQ4-S037tMTSRS_Keu2-w87zlX5dY4uwsMGiP2mLjUfwk/y2ze58to38d6va8/ePSXe.apk';
 
 // Link download aplikasi emulator PurplePad (Google Drive)
-const PURPLEPAD_DOWNLOAD_LINK = 'https://drive.google.com/file/d/1X8yz9i85v2DwHKs3BCB4fB7tI1BUtIrF/view?usp=sharing';
+const PURPLEPAD_DOWNLOAD_LINK = 'https://drive.google.com/file/d/1kFs_0Ooa1WcyNLDqsB5ti25YOa7-7vD3/view?usp=sharing';
 
 // Template board PurplePad, dipakai di PS 1 dan PSP (platform: 'PS 1' / 'PSP')
 const buatTeksPurplePad = (platform, daftarGame) => `Download PurplePad
