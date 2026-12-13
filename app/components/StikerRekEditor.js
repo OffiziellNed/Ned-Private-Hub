@@ -169,12 +169,27 @@ export default function StikerRekEditor() {
     { bank: 'BSI', nomor: '7307.1346.88' },
   ]);
   const [nama, setNama] = useState('NOVILIS APRIANI');
+  const [titikOtomatis, setTitikOtomatis] = useState(true); // titik tiap 4 angka
+  // Warna nomor per rekening: 'bank' (ikut bank) / 'standar' / 'custom'
+  const [warnaNomor, setWarnaNomor] = useState([{ mode: 'bank', custom: '#333333' }, { mode: 'bank', custom: '#333333' }, { mode: 'bank', custom: '#333333' }]);
   const [namaWarna, setNamaWarna] = useState('bank0'); // bank0 / bank1 / bank2 / standar / custom
   const [namaCustom, setNamaCustom] = useState('#333333');
   const [ukuran, setUkuran] = useState(TEMPLATES[0].size);
   // Rekening yang dipakai template aktif (3 in 1 = 3, Model A = 1)
   const rekAktif = rek.slice(0, tpl.rows.length);
   const warnaBank = (id) => tpl.warna?.[id] || bankOf(id)?.color;
+  const warnaNomorOf = (i) => {
+    const w = warnaNomor[i] || { mode: 'bank' };
+    if (w.mode === 'custom') return w.custom;
+    if (w.mode === 'standar') return WARNA_STANDAR;
+    return warnaBank(rekAktif[i]?.bank) || WARNA_STANDAR;
+  };
+  const setWarnaNomorField = (i, field, value) => setWarnaNomor((list) => list.map((w, j) => (j === i ? { ...w, [field]: value } : w)));
+  const ubahNomor = (i, v) => setRekField(i, 'nomor', titikOtomatis ? formatNomor(v) : v);
+  const gantiTitikOtomatis = (aktif) => {
+    setTitikOtomatis(aktif);
+    if (aktif) setRek((list) => list.map((r) => ({ ...r, nomor: formatNomor(r.nomor) })));
+  };
   const baseSrc = tpl.bases ? tpl.bases[rekAktif[0]?.bank] : tpl.base;
   const ui = W / 3125; // skala garis bantu supaya sama besar di semua template
   const langkah = Math.max(0.2, ui); // tombol ▲▼ geser 10px di 3 in 1, ±4px di Model A
@@ -298,7 +313,7 @@ export default function StikerRekEditor() {
         ctx.drawImage(img, x, y, w, h);
         newBoxes[lk] = { x, y, w, h };
       }
-      drawText(`nomor${i}`, r.nomor, warnaBank(r.bank));
+      drawText(`nomor${i}`, r.nomor, warnaNomorOf(i));
     });
     drawText('nama', nama, warnaNama());
 
@@ -518,7 +533,11 @@ export default function StikerRekEditor() {
 
         {/* DATA REKENING: tiap rekening punya ukuran logo, ukuran nomor, dan garisnya sendiri */}
         <div className={card}>
-          <span className={label}>Data Rekening (warna font ikut bank)</span>
+          <span className={label}>Data Rekening</span>
+          <label className="flex items-center gap-2 mb-3 text-xs text-slate-400">
+            <input type="checkbox" checked={titikOtomatis} onChange={(e) => gantiTitikOtomatis(e.target.checked)} />
+            Titik otomatis setiap 4 angka (matikan untuk ketik bebas)
+          </label>
           {rekAktif.map((r, i) => {
             const aktif = !!bankOf(r.bank);
             const adaLogo = !!bankOf(r.bank)?.logo;
@@ -526,12 +545,28 @@ export default function StikerRekEditor() {
               <div key={i} className="mb-4 pb-4 border-b border-slate-800 last:border-b-0 last:mb-0 last:pb-0">
                 <div className="flex gap-2 items-center">
                   {rekAktif.length > 1 && <span className="text-xs font-bold text-slate-500 w-4 shrink-0">{i + 1}</span>}
-                  <span className="w-4 h-4 rounded-full shrink-0 border border-slate-600" style={{ backgroundColor: warnaBank(r.bank) || 'transparent' }} />
+                  <span className="w-4 h-4 rounded-full shrink-0 border border-slate-600" style={{ backgroundColor: aktif ? warnaNomorOf(i) : 'transparent' }} />
                   <select value={r.bank} onChange={(e) => setRekField(i, 'bank', e.target.value)} className="w-32 shrink-0 border border-slate-700 text-sm rounded-lg px-2 py-2.5 outline-none focus:border-orange-500" style={inputStyle}>
                     {tpl.banks.map((id) => bankOf(id)).filter(Boolean).map((b) => <option key={b.id} value={b.id}>{b.name}{b.logo ? '' : ' (logo belum ada)'}</option>)}
                     {rekAktif.length > 1 && <option value="">Kosong</option>}
                   </select>
-                  <input value={r.nomor} inputMode="numeric" onChange={(e) => setRekField(i, 'nomor', formatNomor(e.target.value))} placeholder={`Nomor rekening${rekAktif.length > 1 ? ` ${i + 1}` : ''}`} className={inputCls} style={inputStyle} />
+                  <input value={r.nomor} inputMode={titikOtomatis ? 'numeric' : 'text'} onChange={(e) => ubahNomor(i, e.target.value)} placeholder={`Nomor rekening${rekAktif.length > 1 ? ` ${i + 1}` : ''}`} className={inputCls} style={inputStyle} />
+                </div>
+                <div className={`mt-2 pl-6 flex gap-2 items-center ${aktif ? '' : 'opacity-40 pointer-events-none'}`}>
+                  <span className="text-xs text-slate-400 shrink-0">Warna nomor</span>
+                  <button onClick={() => setWarnaNomorField(i, 'mode', 'bank')} className={pilihanWarna((warnaNomor[i]?.mode || 'bank') === 'bank')}>
+                    <span className="w-3.5 h-3.5 rounded-full border border-slate-500" style={{ backgroundColor: warnaBank(r.bank) || WARNA_STANDAR }} />
+                    Ikut bank
+                  </button>
+                  <button onClick={() => setWarnaNomorField(i, 'mode', 'standar')} className={pilihanWarna(warnaNomor[i]?.mode === 'standar')}>
+                    <span className="w-3.5 h-3.5 rounded-full border border-slate-500" style={{ backgroundColor: WARNA_STANDAR }} />
+                    Standar
+                  </button>
+                  <label className={`${pilihanWarna(warnaNomor[i]?.mode === 'custom')} cursor-pointer`}>
+                    <span className="w-3.5 h-3.5 rounded-full border border-slate-500" style={{ background: warnaNomor[i]?.mode === 'custom' ? warnaNomor[i].custom : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' }} />
+                    Bebas
+                    <input type="color" value={warnaNomor[i]?.custom || '#333333'} onChange={(e) => { setWarnaNomorField(i, 'custom', e.target.value); setWarnaNomorField(i, 'mode', 'custom'); }} onClick={() => setWarnaNomorField(i, 'mode', 'custom')} className="sr-only" />
+                  </label>
                 </div>
                 <div className={`mt-2 pl-6 ${adaLogo ? '' : 'opacity-40 pointer-events-none'}`}>
                   <UkuranSlider label={adaLogo ? `Ukuran logo ${bankOf(r.bank).name}` : 'Ukuran logo (logo belum ada)'} value={ukuran[`logo${i}`]} max={Math.round(800 * ui)} onChange={(v) => setUk(`logo${i}`, v)} onReset={() => setUk(`logo${i}`, tpl.size[`logo${i}`])} />
