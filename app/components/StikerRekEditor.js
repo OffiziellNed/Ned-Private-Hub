@@ -43,15 +43,16 @@ const TEMPLATES = [
       ['DANA', 'PEGADAIAN', 'SHOPEE', 'JENIUS', 'OVO', 'SEABANK', 'BTN', 'PERMATA', 'BANKDKI', 'BNI', 'BSI', 'BRI', 'CIMBNIAGA', 'MANDIRI', 'BCA']
         .map((id) => [id, `/stiker/model-a/${id}.webp`])
     ),
-    w: 1146,
-    h: 1146,
-    cx: 573,
-    cy: 573,
-    rows: [{ logoY: 415, nomorY: 590 }],
-    namaY: 735,
-    textMaxW: 880,
-    snap: 12,
-    size: { logo0: 110, nomor0: 120, nama: 85 },
+    // Bingkai dipotong rapat (sisa ruang kosong dibuang) lalu diperbesar 2x
+    w: 2236,
+    h: 1508,
+    cx: 1117,
+    cy: 754,
+    rows: [{ logoY: 430, nomorY: 780 }],
+    namaY: 1070,
+    textMaxW: 1760,
+    snap: 24,
+    size: { logo0: 220, nomor0: 240, nama: 170 },
     banks: ['BCA', 'BNI', 'BRI', 'MANDIRI', 'BSI', 'CIMBNIAGA', 'PERMATA', 'BTN', 'BANKDKI', 'SEABANK', 'JENIUS', 'DANA', 'OVO', 'SHOPEE', 'PEGADAIAN'],
     // Warna font = warna bingkai luar masing-masing bank
     warna: {
@@ -201,16 +202,21 @@ export default function StikerRekEditor() {
     });
   }, []);
 
+  const muatGambar = (src) => {
+    if (!src || imgCache.current[src]) return;
+    const img = new Image();
+    img.onload = () => setTick((t) => t + 1);
+    img.src = src;
+    imgCache.current[src] = img;
+  };
+
   // Muat gambar (template, garis, logo bank)
   useEffect(() => {
-    [...TEMPLATES.flatMap((t) => [t.base, t.garis, ...Object.values(t.bases || {})]), ...BANKS.map((b) => b.logo)].forEach((src) => {
-      if (!src || imgCache.current[src]) return;
-      const img = new Image();
-      img.onload = () => setTick((t) => t + 1);
-      img.src = src;
-      imgCache.current[src] = img;
-    });
+    [...TEMPLATES.flatMap((t) => [t.base, t.garis]), ...BANKS.map((b) => b.logo)].forEach(muatGambar);
   }, []);
+
+  // Bingkai Model A dimuat hanya saat bank-nya dipilih (filenya besar)
+  useEffect(() => { muatGambar(baseSrc); }, [baseSrc]);
 
   const warnaNama = () => {
     if (namaWarna === 'custom') return namaCustom;
