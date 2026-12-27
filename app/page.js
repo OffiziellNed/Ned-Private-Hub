@@ -695,6 +695,16 @@ const GAME_PS1_DATA = [
     "jumlah": "-",
     "status": "OK",
     "keterangan": ""
+  },
+  {
+    "no": 60,
+    "nama": "Tekken 3",
+    "link": "https://drive.google.com/drive/folders/1yOgmz0JVq2eBvYh9cK53SJQcNMWcui5W",
+    "platform": "Google Drive",
+    "tipe": "Folder",
+    "jumlah": "-",
+    "status": "OK",
+    "keterangan": "Semua file di folder"
   }
 ];
 
